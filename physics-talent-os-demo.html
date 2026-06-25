@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物理竞赛人才培养平台 · 产品 Demo</title>
+<style>
+  :root{
+    --navy:#0b1437; --navy2:#142154; --indigo:#3b4cca; --cyan:#22d3ee;
+    --accent:#6366f1; --gold:#fbbf24; --green:#34d399; --red:#fb7185;
+    --ink:#1e293b; --ink2:#475569; --line:#e2e8f0; --bg:#f6f8fc; --card:#ffffff;
+    --shadow:0 10px 30px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink); background:var(--bg); line-height:1.65; -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+  /* top nav */
+  nav{position:sticky;top:0;z-index:50;background:rgba(11,20,55,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid rgba(255,255,255,.08)}
+  nav .wrap{display:flex;align-items:center;gap:8px;height:58px}
+  nav .logo{color:#fff;font-weight:700;font-size:16px;letter-spacing:.5px;margin-right:auto;display:flex;align-items:center;gap:9px}
+  nav .logo .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--accent));box-shadow:0 0 12px var(--cyan)}
+  nav a{color:#c7d2fe;text-decoration:none;font-size:14px;padding:7px 13px;border-radius:8px;transition:.2s;white-space:nowrap}
+  nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+
+  /* hero */
+  header{background:radial-gradient(1200px 500px at 70% -10%,#243a8a 0%,var(--navy) 55%);color:#fff;padding:64px 0 72px;position:relative;overflow:hidden}
+  header .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:42px 42px;mask:radial-gradient(600px 360px at 70% 0%,#000,transparent)}
+  header .tag{display:inline-block;font-size:13px;color:var(--cyan);border:1px solid rgba(34,211,238,.4);padding:5px 14px;border-radius:30px;margin-bottom:20px;background:rgba(34,211,238,.08)}
+  header h1{font-size:40px;line-height:1.25;font-weight:800;margin-bottom:16px}
+  header h1 .hl{background:linear-gradient(120deg,var(--cyan),#a5b4fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p.sub{font-size:17px;color:#c7d2fe;max-width:680px}
+  header .flow{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+  header .flow span{font-size:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:7px 14px;border-radius:8px;color:#e0e7ff}
+  header .flow .arr{background:none;border:none;color:var(--cyan);align-self:center;padding:0 2px}
+
+  /* sections */
+  section{padding:54px 0}
+  section:nth-child(even){background:#fff}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:1px;color:var(--accent);text-transform:uppercase}
+  h2{font-size:27px;font-weight:800;margin:8px 0 6px;color:var(--navy)}
+  .lead{color:var(--ink2);font-size:15.5px;max-width:760px;margin-bottom:28px}
+
+  /* before/after */
+  .ba{display:grid;grid-template-columns:1fr 56px 1fr;gap:0;align-items:stretch;margin-bottom:8px}
+  .ba .arrowcol{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:28px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow)}
+  .panel .ptitle{font-size:13px;font-weight:700;color:var(--ink2);margin-bottom:12px;display:flex;align-items:center;gap:7px}
+  .messy{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#64748b;background:#f1f5f9;border-radius:8px;padding:14px;line-height:1.8;border-left:3px solid #cbd5e1}
+  .kv{display:flex;gap:8px;font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border:none}
+  .kv b{color:var(--ink2);min-width:62px;font-weight:600}
+  .kv span{color:var(--ink)}
+
+  /* tags / chips */
+  .chip{display:inline-block;font-size:12px;padding:3px 10px;border-radius:20px;font-weight:600;margin:2px 3px 2px 0}
+  .c-know{background:#eef2ff;color:#4338ca}
+  .c-diff{background:#fef3c7;color:#b45309}
+  .c-abil{background:#dcfce7;color:#15803d}
+  .c-src{background:#f1f5f9;color:#475569}
+  .stars{color:var(--gold);letter-spacing:2px}
+
+  /* bank */
+  .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .filters button{font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:7px 14px;border-radius:20px;cursor:pointer;transition:.18s}
+  .filters button:hover{border-color:var(--accent);color:var(--accent)}
+  .filters button.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 4px 12px rgba(99,102,241,.35)}
+  .bank{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);transition:.2s;position:relative}
+  .qcard:hover{transform:translateY(-3px);border-color:#c7d2fe}
+  .qcard .topic{font-size:12px;font-weight:700;color:#fff;padding:3px 10px;border-radius:6px;display:inline-block;margin-bottom:9px}
+  .t-mech{background:#6366f1}.t-em{background:#0ea5e9}.t-grav{background:#8b5cf6}.t-thermo{background:#f97316}.t-optic{background:#14b8a6}
+  .qcard .qtext{font-size:14px;color:var(--ink);margin-bottom:12px;min-height:42px}
+  .qcard .tagline{border-top:1px dashed var(--line);padding-top:10px}
+
+  /* generic card */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;box-shadow:var(--shadow)}
+
+  /* AI 命题 */
+  .seed{border:2px solid var(--accent);border-radius:14px;padding:18px 20px;background:linear-gradient(180deg,#fff,#f5f6ff)}
+  .seed .lbl{font-size:12px;font-weight:700;color:var(--accent)}
+  .genbtn{display:inline-flex;align-items:center;gap:9px;margin:20px 0;background:linear-gradient(135deg,var(--accent),var(--indigo));color:#fff;border:none;font-size:15px;font-weight:700;padding:13px 26px;border-radius:12px;cursor:pointer;box-shadow:0 8px 22px rgba(99,102,241,.4);transition:.2s}
+  .genbtn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(99,102,241,.5)}
+  .genbtn:disabled{opacity:.6;cursor:default;transform:none}
+  .variants{display:grid;gap:14px}
+  .variant{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:12px;padding:16px 18px;opacity:0;transform:translateY(14px);transition:.45s}
+  .variant.show{opacity:1;transform:none}
+  .variant .vhead{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .variant .vno{font-size:12px;font-weight:800;background:var(--cyan);color:#073b4c;padding:2px 9px;border-radius:6px}
+  .variant .vchange{font-size:12px;color:var(--accent);font-weight:700;background:#eef2ff;padding:2px 9px;border-radius:6px}
+  .variant .vbody{font-size:13.5px;color:var(--ink)}
+
+  /* AI 讲题 steps */
+  .steptabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .steptabs button{font-size:13px;border:1px solid var(--line);background:#fff;color:var(--ink2);padding:8px 14px;border-radius:9px;cursor:pointer;transition:.15s}
+  .steptabs button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .stepbox{min-height:120px}
+  .stepbox .sline{font-size:15px;line-height:2}
+  .formula{font-family:"Times New Roman",Georgia,serif;font-style:italic;font-size:17px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:8px 14px;display:inline-block;margin:6px 0;color:var(--navy)}
+  .pitfall{background:#fff1f2;border-left:4px solid var(--red);border-radius:10px;padding:14px 18px;margin-top:18px}
+  .pitfall b{color:#be123c}
+  .pitfall li{font-size:13.5px;margin:5px 0 5px 18px;color:var(--ink)}
+
+  /* diagnosis vision */
+  .vision-note{display:inline-block;font-size:12px;color:#b45309;background:#fef3c7;padding:4px 12px;border-radius:20px;margin-bottom:18px}
+  .diag{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .heat .hrow{display:flex;align-items:center;gap:12px;margin:10px 0}
+  .heat .hname{width:78px;font-size:13.5px;font-weight:600;color:var(--ink2)}
+  .heat .hbar{flex:1;height:22px;border-radius:6px;background:#f1f5f9;overflow:hidden}
+  .heat .hfill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;color:#fff;font-size:12px;font-weight:700}
+  .radar-wrap{display:flex;flex-direction:column;align-items:center}
+  .profile-tag{margin-top:14px;text-align:center}
+  .profile-tag .grade{font-size:30px;font-weight:900;background:linear-gradient(120deg,var(--accent),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* roadmap */
+  .road{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .road .rc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .road .rc::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+  .road .rc.r1::before{background:var(--green)}.road .rc.r2::before{background:var(--gold)}.road .rc.r3::before{background:var(--accent)}
+  .road .ph{font-size:12px;font-weight:700;color:var(--ink2)}
+  .road .conf{font-size:12px;font-weight:700;padding:2px 9px;border-radius:6px;float:right}
+  .conf.high{background:#dcfce7;color:#15803d}.conf.mid{background:#fef3c7;color:#b45309}.conf.low{background:#fee2e2;color:#b91c1c}
+  .road h3{font-size:16px;margin:8px 0 10px;color:var(--navy)}
+  .road li{font-size:13px;color:var(--ink2);margin:5px 0 5px 16px}
+
+  footer{background:var(--navy);color:#94a3b8;text-align:center;padding:30px;font-size:13px}
+  footer b{color:#e0e7ff}
+
+  @media(max-width:760px){
+    .bank,.diag,.road{grid-template-columns:1fr}
+    .ba{grid-template-columns:1fr;gap:14px}.ba .arrowcol{transform:rotate(90deg)}
+    header h1{font-size:30px}
+  }
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <div class="logo"><span class="dot"></span>Physics Talent OS · 物竞人才培养平台</div>
+  <a href="#bank">题库中心</a>
+  <a href="#gen">AI 命题</a>
+  <a href="#solve">AI 讲题</a>
+  <a href="#diag">智能诊断</a>
+  <a href="#road">半年规划</a>
+  <a href="physics-student-demo.html" style="background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff;font-weight:700">▶ 学生端 Demo</a>
+</div></nav>
+
+<header>
+  <div class="grid-bg"></div>
+  <div class="wrap" style="position:relative">
+    <span class="tag">◆ 产品概念演示 · Demo</span>
+    <h1>把散落的真题，变成<span class="hl">会教学、能选才</span>的数据资产</h1>
+    <p class="sub">面向物理竞赛培养的智能平台。让每一道题被标准化沉淀、被 AI 复用，让每一个有潜力的学生被发现、被理解、被培养。</p>
+    <div class="flow">
+      <span>题库数字化</span><span class="arr">→</span>
+      <span>结构化打标签</span><span class="arr">→</span>
+      <span>AI 变式命题</span><span class="arr">→</span>
+      <span>AI 讲题 / 易错归因</span><span class="arr">→</span>
+      <span>诊断 · 人才画像</span>
+    </div>
+    <a href="physics-student-demo.html" style="display:inline-flex;align-items:center;gap:10px;margin-top:30px;background:linear-gradient(135deg,var(--cyan),var(--accent));color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:14px 28px;border-radius:12px;box-shadow:0 10px 26px rgba(34,211,238,.35)">▶ 体验学生端答题闭环</a>
+  </div>
+</header>
+
+<!-- ========== 题库中心 ========== -->
+<section id="bank">
+  <div class="wrap">
+    <div class="eyebrow">01 · 资源基建</div>
+    <h2>题库中心：从「一堆 PDF」到「可检索的标准化资产」</h2>
+    <p class="lead">老师手里的真题散落在 PDF、Word、照片、公众号里，检索靠记忆、组卷靠翻找。平台第一步，是把每一道题结构化——自动识别知识点、难度、考察能力，沉淀为可筛选、可复用的题库。</p>
+
+    <div class="ba">
+      <div class="panel">
+        <div class="ptitle">📄 原始素材（拍照 / PDF / Word）</div>
+        <div class="messy">某模拟卷_第3题.pdf<br>—————————————<br>3. 一颗质量为 m 的子弹以水平速度<br>v₀ 射入静止在光滑水平面上、质量<br>为 M 的木块并嵌入其中。求……<br><br>（来源不详 · 无标签 · 无法检索）</div>
+      </div>
+      <div class="arrowcol">→</div>
+      <div class="panel">
+        <div class="ptitle">🗂️ AI 结构化后（自动入库）</div>
+        <div class="kv"><b>题目</b><span>子弹水平射入光滑面木块并嵌入，求共同速度与机械能损失</span></div>
+        <div class="kv"><b>学段</b><span>高中 · 物理竞赛预赛级</span></div>
+        <div class="kv"><b>知识点</b><span>动量守恒 · 能量损失</span></div>
+        <div class="kv"><b>难度</b><span class="stars">★★☆☆☆</span></div>
+        <div class="kv"><b>能力</b><span>物理建模 · 守恒思想</span></div>
+      </div>
+    </div>
+
+    <h2 style="font-size:19px;margin:34px 0 14px">题库示例 · 点击标签筛选</h2>
+    <div class="filters" id="filters">
+      <button class="active" data-f="all">全部</button>
+      <button data-f="力学">力学</button>
+      <button data-f="电磁">电磁学</button>
+      <button data-f="万有引力">万有引力</button>
+      <button data-f="热学">热学</button>
+      <button data-f="光学">光学</button>
+    </div>
+    <div class="bank" id="bank-grid"></div>
+  </div>
+</section>
+
+<!-- ========== AI 命题 ========== -->
+<section id="gen">
+  <div class="wrap">
+    <div class="eyebrow">02 · 技术赋能</div>
+    <h2>AI 命题：一道题，秒变一组「同根不同难」的变式题</h2>
+    <p class="lead">基于标准化题库，AI 围绕同一个知识内核生成变式题——既可换数值做随堂巩固，也可改情境、升难度做专项突破。所有变式默认进入「待教师审核」状态，最终判断权始终在老师手里。</p>
+
+    <div class="seed">
+      <span class="lbl">🌱 母题（来自题库）</span>
+      <p style="margin-top:8px;font-size:15px">一颗质量为 <i>m</i> 的子弹以水平速度 <i>v₀</i> 射入静止在<b>光滑</b>水平面上、质量为 <i>M</i> 的木块并嵌入其中。求子弹与木块的共同速度，以及系统损失的机械能。</p>
+      <div style="margin-top:8px">
+        <span class="chip c-know">动量守恒</span><span class="chip c-know">能量损失</span>
+        <span class="chip c-diff">难度 ★★☆☆☆</span>
+      </div>
+    </div>
+
+    <button class="genbtn" id="genbtn">⚡ 生成变式题</button>
+    <div class="variants" id="variants"></div>
+  </div>
+</section>
+
+<!-- ========== AI 讲题 ========== -->
+<section id="solve">
+  <div class="wrap">
+    <div class="eyebrow">03 · 精准教学</div>
+    <h2>AI 讲题：拆解思路、点出关键步骤、预判易错点</h2>
+    <p class="lead">不是直接甩答案，而是还原一名教练的解题思维链。下面以经典题「光滑半球上的滑块何时脱离」为例——逐步点开，看清每一步在想什么。</p>
+
+    <div class="card">
+      <p style="font-size:15px;margin-bottom:6px"><b>例题：</b>质量为 <i>m</i> 的小滑块从半径为 <i>R</i> 的<b>光滑</b>半球顶端由静止滑下。求滑块离开球面时，其与球心连线和竖直方向的夹角 <i>θ</i>，以及此时的速率。</p>
+      <div style="margin:10px 0 18px">
+        <span class="chip c-know">圆周运动</span><span class="chip c-know">机械能守恒</span>
+        <span class="chip c-abil">临界条件建模</span><span class="chip c-diff">难度 ★★★☆☆</span>
+      </div>
+
+      <div class="steptabs" id="steptabs"></div>
+      <div class="stepbox" id="stepbox"></div>
+
+      <div class="pitfall">
+        <b>⚠️ AI 预判易错点</b>
+        <ul>
+          <li>误以为滑块在顶点或最低点脱离——其实脱离发生在支持力 <i>N</i> = 0 的临界位置。</li>
+          <li>漏掉临界条件，错误地令 <i>mg</i> = <i>mv²/R</i>（那是在最低点或完整圆周顶点的关系）。</li>
+          <li>角度参照搞反：<i>θ</i> 从<b>竖直方向</b>量起，重力沿半径的分量是 <i>mg</i>cos<i>θ</i> 而非 <i>mg</i>sin<i>θ</i>。</li>
+          <li>能量守恒中高度差应写成 <i>R</i>(1−cos<i>θ</i>)，而非 <i>R</i>cos<i>θ</i>。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 智能诊断（愿景）========== -->
+<section id="diag">
+  <div class="wrap">
+    <div class="eyebrow">04 · 人才发现</div>
+    <h2>智能诊断与人才画像</h2>
+    <span class="vision-note">⌛ 框架演示 · 示例数据 — 第 3–4 月起随学生作答数据积累逐步逼近真实</span>
+    <p class="lead">当平台持续记录学生的作答<b>过程</b>（而不只是分数），就能输出知识盲区热力图与能力雷达，把「这孩子有没有潜力」从经验判断，变成可追踪的数据。</p>
+
+    <div class="diag">
+      <div class="card">
+        <h3 style="font-size:16px;margin-bottom:6px;color:var(--navy)">知识掌握度热力图</h3>
+        <p style="font-size:13px;color:var(--ink2);margin-bottom:10px">示例学生 · 张同学（高一种子选手）</p>
+        <div class="heat" id="heat"></div>
+      </div>
+      <div class="card radar-wrap">
+        <h3 style="font-size:16px;color:var(--navy);align-self:flex-start">能力结构雷达图</h3>
+        <svg id="radar" width="300" height="280" viewBox="0 0 300 280"></svg>
+        <div class="profile-tag">
+          竞赛潜力指数 <span class="grade">A 级 · 潜力选手</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 能力边界 ========== -->
+<section id="road">
+  <div class="wrap">
+    <div class="eyebrow">05 · 半年落地规划</div>
+    <h2>半年三步走：边建边用，每两个月见一次成果</h2>
+    <p class="lead">AI 让"功能开发"大幅提速——软件能力不再以年为单位。所以整体压缩到半年内交付，每 2 个月一个里程碑。唯一无法被代码加速的是<b>真实学生数据的积累</b>，因此潜力预测放在末段「框架先行、随数据迭代」。平台真正的护城河也在于此：标准化题库 + 教练经验 + 学生纵向数据，越积累越难被复制。</p>
+    <div class="road">
+      <div class="rc r1">
+        <span class="ph">第 1–2 月 · 跑通基建</span><span class="conf high">高置信</span>
+        <h3>题库 + AI 命题</h3>
+        <ul>
+          <li>真题 OCR / 结构化入库</li>
+          <li>知识点 · 难度 · 能力自动打标签</li>
+          <li>AI 变式命题与智能组卷</li>
+          <li>AI 讲题与易错点分析</li>
+        </ul>
+      </div>
+      <div class="rc r2">
+        <span class="ph">第 3–4 月 · 用起来</span><span class="conf mid">中置信</span>
+        <h3>测评 + 诊断</h3>
+        <ul>
+          <li>在线练习 / 测评，采集解题过程</li>
+          <li>错题深度归因</li>
+          <li>知识盲区热力图</li>
+          <li>能力雷达与个性化训练推荐</li>
+        </ul>
+      </div>
+      <div class="rc r3">
+        <span class="ph">第 5–6 月 · 出画像</span><span class="conf low">框架先行</span>
+        <h3>人才画像 + 储备库</h3>
+        <ul>
+          <li>多维人才画像与成长轨迹</li>
+          <li>潜力指数模型<br>（框架先行，随数据迭代）</li>
+          <li>小初高贯通人才储备库雏形</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>Physics Talent OS</b> · 物理竞赛人才培养平台 · 产品概念演示<br>
+  用数据驱动培养，用 AI 辅助成长 —— 让每一个有潜力的学生被发现、被培养、被成就
+</footer>
+
+<script>
+/* ---------- 题库数据 ---------- */
+const BANK=[
+  {topic:"力学",cls:"t-mech",label:"力学",q:"光滑半球顶端滑块由静止下滑，求脱离球面的位置与速率。",know:["圆周运动","机械能守恒"],diff:3,abil:["建模","推导"],src:"经典自招题"},
+  {topic:"力学·动量",cls:"t-mech",label:"力学",q:"子弹水平射入光滑面木块并嵌入，求共同速度与机械能损失。",know:["动量守恒","能量损失"],diff:2,abil:["建模"],src:"竞赛预赛级"},
+  {topic:"电磁感应",cls:"t-em",label:"电磁",q:"倾斜光滑导轨上单棒下滑，求达到的最大速度。",know:["电磁感应","牛顿定律","力平衡"],diff:4,abil:["推导","建模"],src:"竞赛复赛级"},
+  {topic:"万有引力",cls:"t-grav",label:"万有引力",q:"卫星由低轨变轨到高轨，分析两次点火处的速度变化。",know:["万有引力","圆周运动","能量"],diff:4,abil:["理解","推导"],src:"自招压轴"},
+  {topic:"热学",cls:"t-thermo",label:"热学",q:"理想气体经历 p–V 循环，求一个循环内对外做的净功。",know:["热力学第一定律","pV 图"],diff:3,abil:["推导","计算"],src:"竞赛预赛级"},
+  {topic:"光学",cls:"t-optic",label:"光学",q:"双缝干涉实验，求相邻亮纹间距并讨论其影响因素。",know:["光的干涉","条纹间距"],diff:2,abil:["理解","计算"],src:"高考拔高"},
+];
+const stars=n=>"★★★★★".slice(0,n)+"☆☆☆☆☆".slice(0,5-n);
+function renderBank(f){
+  const g=document.getElementById("bank-grid");
+  g.innerHTML=BANK.filter(b=>f==="all"||b.label===f).map(b=>`
+    <div class="qcard">
+      <span class="topic ${b.cls}">${b.topic}</span>
+      <div class="qtext">${b.q}</div>
+      <div class="tagline">
+        ${b.know.map(k=>`<span class="chip c-know">${k}</span>`).join("")}
+        <span class="chip c-diff">难度 <span class="stars">${stars(b.diff)}</span></span>
+        ${b.abil.map(a=>`<span class="chip c-abil">${a}</span>`).join("")}
+        <span class="chip c-src">${b.src}</span>
+      </div>
+    </div>`).join("");
+}
+renderBank("all");
+document.getElementById("filters").addEventListener("click",e=>{
+  if(e.target.tagName!=="BUTTON")return;
+  [...document.querySelectorAll("#filters button")].forEach(b=>b.classList.remove("active"));
+  e.target.classList.add("active");
+  renderBank(e.target.dataset.f);
+});
+
+/* ---------- AI 命题：变式题 ---------- */
+const VARIANTS=[
+  {change:"换数值 · 巩固",body:"质量 20 g 的子弹以 600 m/s 射入光滑面上 2 kg 的木块并嵌入。求共同速度，以及损失的机械能占初动能的百分比。"},
+  {change:"加情境 · 摩擦",body:"木块改置于<b>粗糙</b>水平面上，子弹嵌入后系统又滑行了距离 s 才停下。已知 m、M、v₀、s，求木块与地面间的动摩擦因数 μ。<span style='color:#6366f1'>（动量守恒 + 摩擦做功，难度↑）</span>"},
+  {change:"升难度 · 子弹穿出",body:"子弹未嵌入而是<b>穿出</b>木块，穿出时速度为 v₁（&lt; v₀）。求木块获得的速度，并求此过程系统损失的机械能。<span style='color:#6366f1'>（守恒模型迁移）</span>"},
+];
+document.getElementById("genbtn").addEventListener("click",function(){
+  this.disabled=true;this.textContent="✨ 已生成 3 道变式题（待教师审核）";
+  const box=document.getElementById("variants");
+  box.innerHTML=VARIANTS.map((v,i)=>`
+    <div class="variant" id="v${i}">
+      <div class="vhead"><span class="vno">变式 ${i+1}</span><span class="vchange">${v.change}</span></div>
+      <div class="vbody">${v.body}</div>
+    </div>`).join("");
+  VARIANTS.forEach((_,i)=>setTimeout(()=>document.getElementById("v"+i).classList.add("show"),250*(i+1)));
+});
+
+/* ---------- AI 讲题：步骤 ---------- */
+const STEPS=[
+  {t:"第1步 · 受力分析",h:`滑块在球面上只受两个力：<b>重力 mg</b>（竖直向下）和<b>支持力 N</b>（沿半径向外）。把重力沿半径方向分解，得到指向球心的分量为 <i>mg</i>cos<i>θ</i>。`},
+  {t:"第2步 · 临界条件",h:`滑块"贴着"球面时 N ≥ 0；当滑块即将<b>脱离</b>球面的那一瞬间，支持力恰好减为零：<div class="formula">N = 0</div>这是整道题的题眼。`},
+  {t:"第3步 · 牛顿第二定律（径向）",h:`脱离瞬间，仅由重力的径向分量提供向心力：<div class="formula">mg·cosθ = m v² / R</div>`},
+  {t:"第4步 · 机械能守恒",h:`球面光滑，从顶端到脱离点只有重力做功。下降高度为 <i>R</i>(1−cos<i>θ</i>)：<div class="formula">½ m v² = m g R (1 − cosθ)</div>`},
+  {t:"第5步 · 联立求解",h:`由第3、4步消去 v²：<div class="formula">g R cosθ = 2 g R (1 − cosθ)</div>解得 <b>cosθ = 2/3</b>（θ ≈ 48.2°）。脱离点高出地面 <i>R</i>cos<i>θ</i> = <b>2R/3</b>，此时速率 <i>v</i> = <b>√(2gR/3)</b>。`},
+];
+const tabs=document.getElementById("steptabs"),sb=document.getElementById("stepbox");
+function showStep(i){
+  [...tabs.children].forEach((b,j)=>b.classList.toggle("active",i===j));
+  sb.innerHTML=`<div class="sline">${STEPS[i].h}</div>`;
+}
+STEPS.forEach((s,i)=>{const b=document.createElement("button");b.textContent=s.t;b.onclick=()=>showStep(i);tabs.appendChild(b);});
+showStep(0);
+
+/* ---------- 诊断：热力图 ---------- */
+const HEAT=[["力学",92],["电磁",84],["万有引力",78],["热学",71],["光学",58],["近代物理",46]];
+function heatColor(v){return v>=85?"#16a34a":v>=70?"#65a30d":v>=60?"#d97706":"#dc2626";}
+document.getElementById("heat").innerHTML=HEAT.map(([n,v])=>`
+  <div class="hrow"><div class="hname">${n}</div>
+    <div class="hbar"><div class="hfill" style="width:${v}%;background:${heatColor(v)}">${v}%</div></div>
+  </div>`).join("");
+
+/* ---------- 诊断：能力雷达图 ---------- */
+(function(){
+  const svg=document.getElementById("radar"),cx=150,cy=140,Rr=95;
+  const dims=["理解","推导","建模","实验","创新"],vals=[0.85,0.92,0.78,0.55,0.7];
+  const ns="http://www.w3.org/2000/svg";
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/dims.length;return[cx+r*Math.cos(a),cy+r*Math.sin(a)];};
+  // grid rings
+  [0.25,0.5,0.75,1].forEach(f=>{
+    const poly=document.createElementNS(ns,"polygon");
+    poly.setAttribute("points",dims.map((_,i)=>pt(i,Rr*f).join(",")).join(" "));
+    poly.setAttribute("fill","none");poly.setAttribute("stroke","#e2e8f0");svg.appendChild(poly);
+  });
+  // axes + labels
+  dims.forEach((d,i)=>{
+    const[x,y]=pt(i,Rr);const ln=document.createElementNS(ns,"line");
+    ln.setAttribute("x1",cx);ln.setAttribute("y1",cy);ln.setAttribute("x2",x);ln.setAttribute("y2",y);
+    ln.setAttribute("stroke","#e2e8f0");svg.appendChild(ln);
+    const[lx,ly]=pt(i,Rr+20);const t=document.createElementNS(ns,"text");
+    t.setAttribute("x",lx);t.setAttribute("y",ly+4);t.setAttribute("text-anchor","middle");
+    t.setAttribute("font-size","13");t.setAttribute("fill","#475569");t.textContent=d;svg.appendChild(t);
+  });
+  // data
+  const poly=document.createElementNS(ns,"polygon");
+  poly.setAttribute("points",vals.map((v,i)=>pt(i,Rr*v).join(",")).join(" "));
+  poly.setAttribute("fill","rgba(99,102,241,.25)");poly.setAttribute("stroke","#6366f1");poly.setAttribute("stroke-width","2");
+  svg.appendChild(poly);
+  vals.forEach((v,i)=>{const[x,y]=pt(i,Rr*v);const c=document.createElementNS(ns,"circle");
+    c.setAttribute("cx",x);c.setAttribute("cy",y);c.setAttribute("r",3.5);c.setAttribute("fill","#6366f1");svg.appendChild(c);});
+})();
+</script>
+</body>
+</html>

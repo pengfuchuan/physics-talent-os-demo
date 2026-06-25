@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>物竞学生端 · 答题闭环 Demo</title>
+<style>
+  :root{
+    --navy:#0b1437;--indigo:#3b4cca;--accent:#6366f1;--cyan:#22d3ee;
+    --gold:#fbbf24;--green:#34d399;--red:#fb7185;
+    --ink:#1e293b;--ink2:#64748b;--line:#eef0f6;--bg:#f3f5fb;--card:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:radial-gradient(900px 500px at 50% -5%,#243a8a,#0b1437 60%);
+    min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;color:var(--ink)}
+  .back{position:fixed;top:18px;left:20px;color:#c7d2fe;text-decoration:none;font-size:14px;background:rgba(255,255,255,.1);padding:8px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+  .back:hover{background:rgba(255,255,255,.2)}
+  .caption{color:#c7d2fe;font-size:13px;margin-bottom:14px;text-align:center}
+  .caption b{color:#fff}
+
+  /* phone frame */
+  .phone{width:390px;height:800px;max-height:88vh;background:#000;border-radius:42px;padding:11px;
+    box-shadow:0 30px 70px rgba(0,0,0,.5);position:relative}
+  .phone::after{content:"";position:absolute;top:20px;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#000;border-radius:16px;z-index:30}
+  .screen{width:100%;height:100%;background:var(--bg);border-radius:32px;overflow:hidden;position:relative}
+
+  /* status + topbar */
+  .topbar{background:linear-gradient(135deg,var(--indigo),var(--accent));color:#fff;padding:46px 20px 16px;position:relative}
+  .topbar .ttitle{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+  .topbar .tsub{font-size:12.5px;opacity:.85;margin-top:3px}
+  .topbar .tnav{position:absolute;left:16px;top:46px;font-size:20px;cursor:pointer}
+
+  /* views */
+  .view{display:none;height:100%;flex-direction:column}
+  .view.active{display:flex}
+  .body{flex:1;overflow-y:auto;padding:18px}
+  .body::-webkit-scrollbar{width:0}
+
+  /* HOME */
+  .hello{background:linear-gradient(135deg,var(--indigo),#6d28d9);color:#fff;padding:50px 20px 24px}
+  .hello .hi{font-size:14px;opacity:.85}
+  .hello .name{font-size:23px;font-weight:800;margin-top:2px}
+  .hello .pill{display:inline-block;margin-top:12px;background:rgba(255,255,255,.18);font-size:12px;padding:5px 13px;border-radius:20px}
+  .sect{font-size:14px;font-weight:700;color:var(--ink);margin:20px 0 10px;display:flex;align-items:center;gap:7px}
+  .sect .more{margin-left:auto;font-size:12px;color:var(--accent);font-weight:600}
+  .task{background:var(--card);border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(15,23,42,.06);display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .task .ic{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .task .ic.a{background:#eef2ff}.task .ic.b{background:#fef3c7}.task .ic.c{background:#dcfce7}
+  .task .tinfo{flex:1}
+  .task .tname{font-size:14.5px;font-weight:700}
+  .task .tdesc{font-size:12px;color:var(--ink2);margin-top:2px}
+  .task .tgo{background:var(--accent);color:#fff;font-size:12.5px;font-weight:700;border:none;padding:8px 15px;border-radius:20px;cursor:pointer;white-space:nowrap}
+  .task.done{opacity:.7}
+  .task.done .tgo{background:#e2e8f0;color:#94a3b8}
+  .badge-new{background:var(--red);color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;margin-left:6px;vertical-align:middle}
+
+  .mini-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .mini{background:var(--card);border-radius:16px;padding:15px;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+  .mini .mlabel{font-size:12px;color:var(--ink2)}
+  .mini .mval{font-size:24px;font-weight:800;color:var(--navy);margin-top:4px}
+  .mini .mval small{font-size:13px;color:var(--ink2);font-weight:600}
+
+  /* QUIZ */
+  .qprogress{padding:12px 18px;background:#fff;border-bottom:1px solid var(--line)}
+  .qprogress .ptrack{height:7px;background:#eef0f6;border-radius:5px;overflow:hidden}
+  .qprogress .pfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));border-radius:5px;transition:.3s;width:33%}
+  .qprogress .pmeta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink2);margin-top:7px}
+  .qtag{display:inline-block;font-size:11px;font-weight:700;color:#4338ca;background:#eef2ff;padding:3px 10px;border-radius:14px;margin-bottom:12px}
+  .qtext{font-size:16px;font-weight:600;line-height:1.7;color:var(--ink);margin-bottom:18px}
+  .qtext i{font-family:"Times New Roman",serif}
+  .opt{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:11px;font-size:14.5px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:12px}
+  .opt:hover{border-color:#c7d2fe}
+  .opt .ok{width:26px;height:26px;border-radius:50%;border:2px solid #cbd5e1;color:#94a3b8;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .opt.sel{border-color:var(--accent);background:#f5f6ff}
+  .opt.sel .ok{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* footer btn */
+  .footbar{padding:14px 18px;background:#fff;border-top:1px solid var(--line);display:flex;gap:10px}
+  .btn{flex:1;border:none;border-radius:13px;font-size:15px;font-weight:700;padding:14px;cursor:pointer;transition:.2s}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--indigo));color:#fff;box-shadow:0 8px 20px rgba(99,102,241,.4)}
+  .btn-primary:disabled{opacity:.45;box-shadow:none}
+  .btn-ghost{flex:0 0 auto;background:#f1f5f9;color:var(--ink2);padding:14px 20px}
+
+  /* RESULT */
+  .scorecard{text-align:center;padding:30px 0 20px}
+  .ring{width:140px;height:140px;margin:0 auto}
+  .scoretxt{font-size:14px;color:var(--ink2);margin-top:14px}
+  .rlist .ritem{background:#fff;border-radius:13px;padding:13px 15px;margin-bottom:10px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+  .ritem .rmk{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;color:#fff}
+  .rmk.ok{background:var(--green)}.rmk.no{background:var(--red)}
+  .ritem .rq{font-size:13px;flex:1}
+  .ritem .rtag{font-size:11px;color:var(--ink2)}
+
+  /* DIAGNOSIS */
+  .dcard{background:#fff;border-radius:16px;padding:0;margin-bottom:16px;overflow:hidden;box-shadow:0 6px 18px rgba(15,23,42,.06)}
+  .dhead{padding:14px 16px;background:#fff1f2;border-bottom:1px solid #ffe4e6}
+  .dhead .dq{font-size:13.5px;font-weight:600;color:var(--ink)}
+  .dhead .dans{font-size:12px;margin-top:6px}
+  .dhead .dans .wrong{color:var(--red);font-weight:700}
+  .dhead .dans .right{color:var(--green);font-weight:700}
+  .dattr{display:flex;align-items:center;gap:8px;padding:12px 16px;background:#fffbeb;font-size:13px;border-bottom:1px solid var(--line)}
+  .dattr .alabel{font-weight:700;color:#b45309;background:#fef3c7;padding:2px 10px;border-radius:12px;font-size:12px}
+  .dsec{padding:14px 16px}
+  .dsec .dtitle{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px;display:flex;align-items:center;gap:6px}
+  .dsec .dtext{font-size:13.5px;color:var(--ink);line-height:1.75}
+  .dsec .dtext .formula{font-family:"Times New Roman",serif;font-style:italic;background:#f8fafc;border:1px solid var(--line);border-radius:7px;padding:3px 9px;display:inline-block;margin:4px 0}
+  .drec{margin:0 16px 16px;background:#eef2ff;border-radius:11px;padding:12px 14px;font-size:13px;color:#4338ca;display:flex;align-items:center;gap:9px}
+
+  .allright{text-align:center;padding:24px;background:#fff;border-radius:16px;margin-bottom:16px}
+  .allright .em{font-size:40px}
+  .allright p{font-size:14px;color:var(--ink2);margin-top:8px}
+
+  /* PROFILE */
+  .updhead{background:linear-gradient(135deg,#16a34a,#22c55e);color:#fff;padding:46px 20px 22px;text-align:center}
+  .updhead .em{font-size:38px}
+  .updhead h3{font-size:18px;margin-top:6px}
+  .updhead p{font-size:13px;opacity:.9;margin-top:4px}
+  .delta{background:#fff;border-radius:14px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(15,23,42,.05)}
+  .delta .dlabel{font-size:13px;color:var(--ink2);display:flex;align-items:center;gap:8px}
+  .delta .dlabel b{color:var(--ink);font-weight:700}
+  .heatrow{display:flex;align-items:center;gap:10px;margin:9px 0}
+  .heatrow .hn{width:64px;font-size:12.5px;color:var(--ink2);font-weight:600}
+  .heatrow .hb{flex:1;height:18px;background:#f1f5f9;border-radius:5px;overflow:hidden}
+  .heatrow .hf{height:100%;border-radius:5px;color:#fff;font-size:11px;font-weight:700;text-align:right;padding-right:6px;line-height:18px;transition:width .8s}
+  .down{font-size:11px;color:var(--red);font-weight:700;margin-left:4px}
+  .toast-rec{background:#eef2ff;border-radius:13px;padding:15px;margin-top:6px}
+  .toast-rec .tt{font-size:13.5px;font-weight:700;color:#4338ca;display:flex;align-items:center;gap:7px}
+  .toast-rec .ti{font-size:12.5px;color:var(--ink2);margin-top:7px;line-height:1.7}
+
+  .center-cta{padding:16px 18px;background:#fff;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<a class="back" href="physics-talent-os-demo.html">← 返回平台介绍</a>
+<div class="caption">学生端 · <b>最小答题闭环</b> Demo　|　练习 → 答题 → 判分 → AI 归因 → 画像更新</div>
+
+<div class="phone"><div class="screen">
+
+  <!-- ===== HOME ===== -->
+  <div class="view active" id="v-home">
+    <div class="hello">
+      <div class="hi">下午好 👋</div>
+      <div class="name">张同学</div>
+      <span class="pill">高一 · 物理竞赛培优班 · 潜力选手</span>
+    </div>
+    <div class="body">
+      <div class="sect">📌 今日任务 <span class="more" id="home-status">1 项待完成</span></div>
+
+      <div class="task" id="task-main">
+        <div class="ic a">🎯</div>
+        <div class="tinfo">
+          <div class="tname">力学专项 · 守恒思想 <span class="badge-new" id="task-new">NEW</span></div>
+          <div class="tdesc" id="task-desc">3 道题 · 约 8 分钟 · 教练布置</div>
+        </div>
+        <button class="tgo" id="task-go" onclick="startQuiz()">开始</button>
+      </div>
+
+      <div class="task done">
+        <div class="ic c">📖</div>
+        <div class="tinfo">
+          <div class="tname">错题本复习</div>
+          <div class="tdesc" id="wrongbook-desc">暂无待复习错题</div>
+        </div>
+        <button class="tgo">复习</button>
+      </div>
+
+      <div class="sect">📊 我的能力概览</div>
+      <div class="mini-grid">
+        <div class="mini"><div class="mlabel">本周练习</div><div class="mval" id="m-count">12 <small>题</small></div></div>
+        <div class="mini"><div class="mlabel">正确率</div><div class="mval" id="m-acc">83 <small>%</small></div></div>
+        <div class="mini"><div class="mlabel">错题本</div><div class="mval" id="m-wrong">5 <small>题</small></div></div>
+        <div class="mini"><div class="mlabel">潜力指数</div><div class="mval" style="color:var(--accent)">A</div></div>
+      </div>
+
+      <div class="sect">🔥 知识薄弱提醒</div>
+      <div class="delta">
+        <div class="dlabel">⚠️ <b>动量与能量守恒</b> 近期错误偏多，已纳入今日专项</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ ===== -->
+  <div class="view" id="v-quiz">
+    <div class="topbar">
+      <span class="tnav" onclick="go('v-home')">✕</span>
+      <div class="ttitle" style="justify-content:center">力学专项 · 守恒思想</div>
+    </div>
+    <div class="qprogress">
+      <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+      <div class="pmeta"><span id="pidx">第 1 / 3 题</span><span id="ptype">单选题</span></div>
+    </div>
+    <div class="body" id="quiz-body"></div>
+    <div class="footbar">
+      <button class="btn btn-ghost" id="btn-prev" onclick="prevQ()">上一题</button>
+      <button class="btn btn-primary" id="btn-next" onclick="nextQ()" disabled>下一题</button>
+    </div>
+  </div>
+
+  <!-- ===== RESULT ===== -->
+  <div class="view" id="v-result">
+    <div class="topbar"><div class="ttitle" style="justify-content:center">交卷成功</div></div>
+    <div class="body">
+      <div class="scorecard">
+        <svg class="ring" viewBox="0 0 120 120" id="ring"></svg>
+        <div class="scoretxt" id="scoretxt"></div>
+      </div>
+      <div class="rlist" id="rlist"></div>
+    </div>
+    <div class="footbar">
+      <button class="btn btn-primary" onclick="go('v-diag')">查看 AI 解析与归因 →</button>
+    </div>
+  </div>
+
+  <!-- ===== DIAGNOSIS ===== -->
+  <div class="view" id="v-diag">
+    <div class="topbar">
+      <span class="tnav" onclick="go('v-result')">←</span>
+      <div class="ttitle" style="justify-content:center">AI 错题归因 · 讲题</div>
+    </div>
+    <div class="body" id="diag-body"></div>
+    <div class="footbar">
+      <button class="btn btn-primary" onclick="updateProfile()">完成，更新我的画像 →</button>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE UPDATE ===== -->
+  <div class="view" id="v-profile">
+    <div class="updhead">
+      <div class="em">✅</div>
+      <h3>本次练习已计入成长档案</h3>
+      <p>诊断结果已同步给教练</p>
+    </div>
+    <div class="body">
+      <div class="delta">
+        <div class="dlabel">📖 <b>错题本</b> 新增 <span style="color:var(--red);font-weight:800" id="add-wrong">1</span> 题，已生成同类变式训练</div>
+      </div>
+
+      <div class="sect">📊 知识掌握度更新</div>
+      <div class="delta">
+        <div class="heatrow"><div class="hn">力学整体</div><div class="hb"><div class="hf" id="hf1" style="width:0;background:#16a34a"></div></div></div>
+        <div class="heatrow"><div class="hn">动量守恒</div><div class="hb"><div class="hf" id="hf2" style="width:0;background:#d97706"></div></div><span class="down" id="down2"></span></div>
+        <div class="heatrow"><div class="hn">圆周运动</div><div class="hb"><div class="hf" id="hf3" style="width:0;background:#16a34a"></div></div></div>
+      </div>
+
+      <div class="toast-rec">
+        <div class="tt">🎯 已为你生成今日个性化训练</div>
+        <div class="ti">检测到「<b>动量守恒 + 能量损失</b>」掌握不牢，已推送 3 道同根变式题（含 1 道含摩擦的进阶题）到明日任务。</div>
+      </div>
+    </div>
+    <div class="center-cta">
+      <button class="btn btn-primary" style="width:100%" onclick="finishLoop()">完成闭环，返回首页</button>
+    </div>
+  </div>
+
+</div></div>
+
+<script>
+/* ---------- 题目数据 ---------- */
+const QS=[
+  {
+    tag:"动量守恒 · 能量",type:"单选题",
+    q:'一颗质量为 <i>m</i> 的子弹以水平速度 <i>v₀</i> 射入静止在<b>光滑</b>水平面上的木块并嵌入其中。关于"子弹+木块"系统，下列说法正确的是：',
+    opts:["动量守恒，机械能也守恒","动量守恒，机械能减少","动量不守恒，机械能守恒","动量、机械能都不守恒"],
+    correct:1,
+    attr:"概念掌握不牢",
+    idea:'水平方向无外力 → <b>动量守恒</b>；但子弹嵌入是完全非弹性碰撞，有内能产生 → <b>机械能减少</b>。',
+    explain:'设共同速度 v，由动量守恒 <span class="formula">m v₀ = (M+m) v</span>，得 <span class="formula">v = m v₀ /(M+m)</span>。损失的机械能 <span class="formula">ΔE = ½ M m v₀² /(M+m)</span>，恰好转化为内能与形变，所以机械能不守恒。',
+    rec:'推荐变式：木块置于粗糙面上、子弹穿出木块两道进阶题'
+  },
+  {
+    tag:"圆周运动 · 机械能",type:"单选题",
+    q:'质量为 <i>m</i> 的滑块从半径 <i>R</i> 的<b>光滑</b>半球顶端由静止滑下。滑块离开球面时，半径与竖直方向夹角 <i>θ</i> 满足 cos<i>θ</i> = ？',
+    opts:["1/2","2/3","1/3","3/4"],
+    correct:1,
+    attr:"临界条件建模不足",
+    idea:'脱离的临界条件是支持力 <b>N = 0</b>，此时仅重力径向分量提供向心力。',
+    explain:'径向：<span class="formula">mg cosθ = m v²/R</span>；机械能守恒：<span class="formula">½ m v² = m g R(1−cosθ)</span>。联立消去 v² 得 <span class="formula">cosθ = 2/3</span>。',
+    rec:'推荐变式：粗糙半球、初速度不为零两种情形'
+  },
+  {
+    tag:"电磁感应 · 平衡",type:"单选题",
+    q:'光滑倾斜导轨上的金属棒在重力作用下由静止下滑，接入匀强磁场。当棒达到<b>最大速度</b>时，下列正确的是：',
+    opts:["安培力恰等于重力沿斜面分量，合力为零","安培力为零","加速度达到最大","速度仍在继续增大"],
+    correct:0,
+    attr:"过程分析不足",
+    idea:'速度最大 ⇔ 加速度为零 ⇔ 合力为零。',
+    explain:'下滑时速度增大→感应电动势增大→电流增大→安培力增大，直到 <span class="formula">B I L = mg sinθ</span>，合力为零、速度不再增加，达到最大速度 <span class="formula">v = mgR sinθ /(B²L²)</span>。',
+    rec:'推荐变式：水平导轨恒力牵引、双棒导轨两道题'
+  }
+];
+
+/* ---------- 状态 ---------- */
+let cur=0;
+const answers=[null,null,null];
+
+/* ---------- 导航 ---------- */
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelector('.body').scrollTop=0;}
+
+function startQuiz(){cur=0;answers.fill(null);go('v-quiz');renderQ();}
+
+function renderQ(){
+  const q=QS[cur];
+  document.getElementById('pfill').style.width=((cur+1)/QS.length*100)+'%';
+  document.getElementById('pidx').textContent=`第 ${cur+1} / ${QS.length} 题`;
+  document.getElementById('ptype').textContent=q.type;
+  document.getElementById('quiz-body').innerHTML=
+    `<span class="qtag">${q.tag}</span>
+     <div class="qtext">${cur+1}. ${q.q}</div>
+     ${q.opts.map((o,i)=>`<div class="opt ${answers[cur]===i?'sel':''}" onclick="pick(${i})">
+        <div class="ok">${"ABCD"[i]}</div><div>${o}</div></div>`).join('')}`;
+  document.getElementById('btn-prev').style.visibility=cur===0?'hidden':'visible';
+  document.getElementById('btn-next').textContent=cur===QS.length-1?'交卷':'下一题';
+  document.getElementById('btn-next').disabled=answers[cur]===null;
+}
+function pick(i){answers[cur]=i;renderQ();}
+function prevQ(){if(cur>0){cur--;renderQ();}}
+function nextQ(){if(answers[cur]===null)return;if(cur<QS.length-1){cur++;renderQ();}else{showResult();}}
+
+/* ---------- 判分 ---------- */
+function showResult(){
+  const correctCount=answers.filter((a,i)=>a===QS[i].correct).length;
+  const pct=Math.round(correctCount/QS.length*100);
+  // ring
+  const C=2*Math.PI*52,off=C*(1-correctCount/QS.length);
+  document.getElementById('ring').innerHTML=`
+    <circle cx="60" cy="60" r="52" fill="none" stroke="#eef0f6" stroke-width="12"/>
+    <circle cx="60" cy="60" r="52" fill="none" stroke="url(#g)" stroke-width="12" stroke-linecap="round"
+      stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 60 60)"/>
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+    <text x="60" y="58" text-anchor="middle" font-size="30" font-weight="800" fill="#0b1437">${correctCount}/${QS.length}</text>
+    <text x="60" y="78" text-anchor="middle" font-size="12" fill="#64748b">正确</text>`;
+  document.getElementById('scoretxt').textContent=
+    correctCount===QS.length?'全部答对，太棒了！👏':`正确率 ${pct}% · AI 已定位你的薄弱点`;
+  document.getElementById('rlist').innerHTML=QS.map((q,i)=>{
+    const ok=answers[i]===q.correct;
+    return `<div class="ritem">
+      <div class="rmk ${ok?'ok':'no'}">${ok?'✓':'✕'}</div>
+      <div class="rq">${i+1}. ${q.tag}</div>
+      <div class="rtag">${ok?'答对':'答错'}</div></div>`;
+  }).join('');
+  go('v-result');
+  renderDiag();
+}
+
+/* ---------- 归因 + 讲题 ---------- */
+function renderDiag(){
+  const wrong=QS.map((q,i)=>({q,i})).filter(x=>answers[x.i]!==x.q.correct);
+  const box=document.getElementById('diag-body');
+  let html='';
+  if(wrong.length===0){
+    html=`<div class="allright"><div class="em">🎉</div><p>本次全部答对！<br>下面是这几道题的标准思路，巩固一下。</p></div>`;
+    QS.forEach(q=>html+=cardForQ(q,null));
+  }else{
+    html=`<div style="font-size:13px;color:#64748b;margin-bottom:14px">AI 共定位到 <b style="color:var(--red)">${wrong.length}</b> 处薄弱点，逐题归因如下：</div>`;
+    wrong.forEach(x=>html+=cardForQ(x.q,answers[x.i]));
+  }
+  box.innerHTML=html;
+}
+function cardForQ(q,picked){
+  const ansLine = picked===null ? '' :
+    `<div class="dans">你的选择：<span class="wrong">${"ABCD"[picked]}</span>　正确答案：<span class="right">${"ABCD"[q.correct]}</span></div>`;
+  const attrBlock = picked===null ? '' :
+    `<div class="dattr">🔍 错因归类：<span class="alabel">${q.attr}</span></div>`;
+  return `<div class="dcard">
+    <div class="dhead"><div class="dq">${q.q}</div>${ansLine}</div>
+    ${attrBlock}
+    <div class="dsec"><div class="dtitle">💡 解题思路</div><div class="dtext">${q.idea}</div></div>
+    <div class="dsec" style="border-top:1px solid var(--line)"><div class="dtitle">📝 关键推导</div><div class="dtext">${q.explain}</div></div>
+  </div>
+  <div class="drec">🎯 ${q.rec}</div>`;
+}
+
+/* ---------- 画像更新 ---------- */
+function updateProfile(){
+  const wrongCount=answers.filter((a,i)=>a!==QS[i].correct).length;
+  document.getElementById('add-wrong').textContent=wrongCount;
+  go('v-profile');
+  // animate bars
+  const target=[88, wrongCount>0?68:80, 90];
+  setTimeout(()=>{
+    document.getElementById('hf1').style.width=target[0]+'%';document.getElementById('hf1').textContent=target[0]+'%';
+    document.getElementById('hf2').style.width=target[1]+'%';document.getElementById('hf2').textContent=target[1]+'%';
+    document.getElementById('hf3').style.width=target[2]+'%';document.getElementById('hf3').textContent=target[2]+'%';
+    if(wrongCount>0)document.getElementById('down2').textContent='↓ 待巩固';
+  },150);
+}
+
+/* ---------- 闭环回首页 ---------- */
+function finishLoop(){
+  const wrongCount=answers.filter((a,i)=>a!==QS[i].correct).length;
+  // 首页状态更新
+  document.getElementById('task-main').classList.add('done');
+  document.getElementById('task-new').style.display='none';
+  document.getElementById('task-go').textContent='已完成';
+  document.getElementById('task-desc').textContent='✅ 今日已完成 · 3 题';
+  document.getElementById('home-status').textContent='全部完成 🎉';
+  document.getElementById('m-count').innerHTML='15 <small>题</small>';
+  document.getElementById('wrongbook-desc').textContent=wrongCount>0?`新增 ${wrongCount} 题待复习`:'暂无待复习错题';
+  document.getElementById('m-wrong').innerHTML=(5+wrongCount)+' <small>题</small>';
+  go('v-home');
+}
+</script>
+</body>
+</html>
