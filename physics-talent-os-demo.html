@@ -20,11 +20,16 @@
   /* top nav */
   nav{position:sticky;top:0;z-index:50;background:rgba(11,20,55,.92);backdrop-filter:blur(10px);
     border-bottom:1px solid rgba(255,255,255,.08)}
-  nav .wrap{display:flex;align-items:center;gap:8px;height:58px}
-  nav .logo{color:#fff;font-weight:700;font-size:16px;letter-spacing:.5px;margin-right:auto;display:flex;align-items:center;gap:9px}
-  nav .logo .dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--accent));box-shadow:0 0 12px var(--cyan)}
-  nav a{color:#c7d2fe;text-decoration:none;font-size:14px;padding:7px 13px;border-radius:8px;transition:.2s;white-space:nowrap}
+  nav .wrap{display:flex;align-items:center;gap:2px;height:58px;max-width:1240px}
+  nav .logo{color:#fff;font-weight:700;font-size:15px;letter-spacing:.3px;margin-right:auto;display:flex;align-items:center;gap:8px;white-space:nowrap;flex-shrink:0}
+  nav .logo .dot{width:9px;height:9px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--accent));box-shadow:0 0 12px var(--cyan);flex-shrink:0}
+  nav .logo .lsub{font-size:12px;font-weight:500;color:#9fb0d8}
+  nav .links{display:flex;align-items:center;gap:1px;min-width:0;overflow-x:auto;scrollbar-width:none}
+  nav .links::-webkit-scrollbar{display:none}
+  nav a{color:#c7d2fe;text-decoration:none;font-size:13.5px;padding:7px 11px;border-radius:8px;transition:.2s;white-space:nowrap;flex-shrink:0}
   nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+  @media(max-width:1120px){nav .logo .lsub{display:none}}
+  @media(max-width:680px){nav .logo .lt{display:none}}
 
   /* hero */
   header{background:radial-gradient(1200px 500px at 70% -10%,#243a8a 0%,var(--navy) 55%);color:#fff;padding:64px 0 72px;position:relative;overflow:hidden}
@@ -139,15 +144,17 @@
 <body>
 
 <nav><div class="wrap">
-  <div class="logo"><span class="dot"></span>Physics Talent OS · 物竞人才培养平台</div>
-  <a href="#bank">题库中心</a>
-  <a href="#gen">AI 命题</a>
-  <a href="#solve">AI 讲题</a>
-  <a href="#diag">智能诊断</a>
-  <a href="#road">半年规划</a>
-  <a href="physics-architecture.html">架构图</a>
-  <a href="physics-tagging-standard.html">标注标准</a>
-  <a href="physics-student-demo.html" style="background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff;font-weight:700">▶ 学生端 Demo</a>
+  <div class="logo"><span class="dot"></span><span class="lt">Physics&nbsp;Talent&nbsp;OS</span><span class="lsub">物竞人才培养平台</span></div>
+  <div class="links">
+    <a href="#bank">题库中心</a>
+    <a href="#gen">AI 命题</a>
+    <a href="#solve">AI 讲题</a>
+    <a href="#diag">智能诊断</a>
+    <a href="#road">半年规划</a>
+    <a href="physics-architecture.html">架构图</a>
+    <a href="physics-tagging-standard.html">标注标准</a>
+    <a href="physics-student-demo.html" style="background:linear-gradient(135deg,#22d3ee,#6366f1);color:#fff;font-weight:700">▶ 学生端 Demo</a>
+  </div>
 </div></nav>
 
 <header>

@@ -13,7 +13,8 @@ ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
 
-# ---- 编辑器 / IDE ----
+# ---- 编辑器 / IDE / 本地工具 ----
+.claude/
 .vscode/
 .idea/
 *.swp
