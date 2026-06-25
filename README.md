@@ -14,6 +14,7 @@
 .
 ├── physics-talent-os-demo.html   # 平台介绍页（教师 / 管理者视角）
 ├── physics-student-demo.html     # 学生端 App（答题最小闭环）
+├── physics-architecture.html     # 核心产品架构图（分层架构 + 数据飞轮 + 护城河）
 ├── README.md
 └── .gitignore
 ```

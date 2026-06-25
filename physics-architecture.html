@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Talent OS · 核心产品架构图</title>
+<style>
+  :root{
+    --navy:#0b1437;--indigo:#3b4cca;--accent:#6366f1;--cyan:#22d3ee;
+    --gold:#fbbf24;--green:#34d399;--violet:#8b5cf6;--orange:#f97316;
+    --ink:#1e293b;--ink2:#64748b;--line:#e2e8f0;--bg:#f4f6fc;--card:#fff;
+    --shadow:0 10px 30px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);background:var(--bg);line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  .back{position:fixed;top:16px;left:18px;z-index:60;color:#c7d2fe;text-decoration:none;font-size:13px;background:rgba(11,20,55,.85);padding:8px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+  .back:hover{background:var(--navy)}
+
+  header{background:radial-gradient(1100px 460px at 70% -10%,#243a8a,var(--navy) 58%);color:#fff;padding:60px 0 50px;text-align:center;position:relative;overflow:hidden}
+  header .grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:40px 40px;mask:radial-gradient(600px 300px at 50% 0,#000,transparent)}
+  header .tag{display:inline-block;font-size:13px;color:var(--cyan);border:1px solid rgba(34,211,238,.4);padding:5px 14px;border-radius:30px;margin-bottom:16px;background:rgba(34,211,238,.08)}
+  header h1{font-size:34px;font-weight:800;position:relative}
+  header p{color:#c7d2fe;font-size:15.5px;margin-top:10px;position:relative}
+
+  section{padding:48px 0}
+  section:nth-child(even){background:#fff}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:1px;color:var(--accent);text-transform:uppercase;text-align:center}
+  h2{font-size:25px;font-weight:800;color:var(--navy);text-align:center;margin:6px 0 6px}
+  .lead{color:var(--ink2);font-size:15px;text-align:center;max-width:720px;margin:0 auto 30px}
+
+  /* ===== 分层架构 ===== */
+  .stack{position:relative}
+  .sidearrows{position:absolute;left:-2px;top:60px;bottom:60px;width:42px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:var(--ink2)}
+  .layer{border-radius:18px;padding:18px 22px;margin-bottom:16px;box-shadow:var(--shadow);position:relative;border:1px solid var(--line);background:var(--card)}
+  .layer .lhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+  .layer .lno{width:30px;height:30px;border-radius:9px;color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .layer .lname{font-size:17px;font-weight:800}
+  .layer .len{font-size:12px;color:var(--ink2);font-weight:600;letter-spacing:.5px}
+  .layer .ldesc{font-size:12.5px;color:var(--ink2);margin-left:auto;max-width:340px;text-align:right}
+  .mods{display:grid;gap:10px}
+  .mod{border-radius:12px;padding:12px 14px;background:#f8fafc;border:1px solid var(--line);transition:.18s}
+  .mod:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(15,23,42,.08)}
+  .mod .mt{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px}
+  .mod .md{font-size:11.5px;color:var(--ink2);margin-top:3px}
+
+  /* layer color themes */
+  .L1{background:linear-gradient(180deg,#fff,#f5f8ff)}
+  .L1 .lno{background:var(--cyan)} .L1 .lname{color:#0e7490}
+  .L2 .lno{background:var(--accent)} .L2 .lname{color:#4338ca}
+  .L3{background:linear-gradient(180deg,#fff,#faf5ff)}
+  .L3 .lno{background:var(--violet)} .L3 .lname{color:#6d28d9}
+  .L4{background:linear-gradient(180deg,#0b1437,#15225a);border:none}
+  .L4 .lname{color:#fff}.L4 .len{color:#94a3b8}.L4 .ldesc{color:#c7d2fe}
+  .L4 .lno{background:var(--gold);color:#0b1437}
+  .L4 .mod{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}
+  .L4 .mod .mt{color:#fff}.L4 .mod .md{color:#9fb0d8}
+
+  .varrow{text-align:center;color:#cbd5e1;font-size:20px;margin:-8px 0 8px;line-height:1}
+
+  .pillrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+  .pill{font-size:11px;background:#eef2ff;color:#4338ca;padding:3px 10px;border-radius:20px;font-weight:600}
+
+  /* ===== 飞轮 ===== */
+  .flywheel-wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:30px}
+  .fw-note{max-width:300px}
+  .fw-note h3{font-size:17px;color:var(--navy);margin-bottom:10px}
+  .fw-note p{font-size:13.5px;color:var(--ink2);margin-bottom:12px}
+  .fw-note .quote{background:#eef2ff;border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;font-size:13px;color:#4338ca}
+
+  /* ===== 护城河 ===== */
+  .moat{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .moat .mc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+  .moat .mc::before{content:"";position:absolute;top:0;left:0;right:0;height:4px}
+  .moat .mc.a::before{background:var(--cyan)}.moat .mc.b::before{background:var(--accent)}.moat .mc.c::before{background:var(--violet)}.moat .mc.d::before{background:var(--gold)}
+  .moat .mc .ico{font-size:30px}
+  .moat .mc h4{font-size:15px;color:var(--navy);margin:8px 0 6px}
+  .moat .mc p{font-size:12px;color:var(--ink2)}
+
+  footer{background:var(--navy);color:#94a3b8;text-align:center;padding:26px;font-size:13px}
+  footer b{color:#e0e7ff}
+
+  @media(max-width:780px){
+    .moat{grid-template-columns:1fr 1fr}
+    .layer .ldesc{display:none}
+    header h1{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<a class="back" href="physics-talent-os-demo.html">← 返回平台介绍</a>
+
+<header>
+  <div class="grid-bg"></div>
+  <span class="tag">◆ 核心产品架构</span>
+  <h1>Physics Talent OS · 系统架构总览</h1>
+  <p>四层架构支撑一个数据飞轮 —— 越用越聪明，越积累越难被复制</p>
+</header>
+
+<!-- ===== 分层架构 ===== -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Architecture · 分层架构</div>
+    <h2>四层架构：从用户触点到数据底座</h2>
+    <p class="lead">上层调用下层能力，下层沉淀上层数据。能力自下而上赋能，数据自上而下回流。</p>
+
+    <div class="stack">
+
+      <!-- L1 用户触点层 -->
+      <div class="layer L1">
+        <div class="lhead">
+          <div class="lno">1</div>
+          <div><div class="lname">用户触点层</div><div class="len">ACCESS LAYER</div></div>
+          <div class="ldesc">不同角色，同一套数据底座</div>
+        </div>
+        <div class="mods" style="grid-template-columns:repeat(4,1fr)">
+          <div class="mod"><div class="mt">🎓 学生端</div><div class="md">练习 · 测评 · 错题本 · 成长档案</div></div>
+          <div class="mod"><div class="mt">🧑‍🏫 教师 / 教练端</div><div class="md">组卷 · 班级分析 · 培养建议</div></div>
+          <div class="mod"><div class="mt">👨‍👩‍👧 家长端</div><div class="md">成长报告 · 阶段反馈</div></div>
+          <div class="mod"><div class="mt">⚙️ 管理后台</div><div class="md">人才储备库 · 数据看板</div></div>
+        </div>
+      </div>
+      <div class="varrow">▲ 能力上行　　数据下沉 ▼</div>
+
+      <!-- L2 业务能力层 -->
+      <div class="layer L2">
+        <div class="lhead">
+          <div class="lno">2</div>
+          <div><div class="lname">业务能力层（能力中台）</div><div class="len">APPLICATION LAYER</div></div>
+          <div class="ldesc">把题、测、诊、练、档案串成一条培养闭环</div>
+        </div>
+        <div class="mods" style="grid-template-columns:repeat(5,1fr)">
+          <div class="mod"><div class="mt">📚 题库中心</div><div class="md">标准化 · 标签 · 检索</div></div>
+          <div class="mod"><div class="mt">📝 测评中心</div><div class="md">练习 · 阶段测 · 自适应</div></div>
+          <div class="mod"><div class="mt">🔍 智能诊断中心</div><div class="md">错题归因 · 盲区热力图</div></div>
+          <div class="mod"><div class="mt">🎯 个性化训练</div><div class="md">补弱 · 专项 · 冲刺</div></div>
+          <div class="mod"><div class="mt">🪪 画像 · 储备库</div><div class="md">成长档案 · 人才分层</div></div>
+        </div>
+      </div>
+      <div class="varrow">▲ 调用模型　　产出数据 ▼</div>
+
+      <!-- L3 AI 引擎层 -->
+      <div class="layer L3">
+        <div class="lhead">
+          <div class="lno">3</div>
+          <div><div class="lname">AI 能力引擎层</div><div class="len">AI ENGINE LAYER</div></div>
+          <div class="ldesc">大模型 + 专用模型，驱动每一个业务能力</div>
+        </div>
+        <div class="mods" style="grid-template-columns:repeat(4,1fr)">
+          <div class="mod"><div class="mt">✍️ AI 命题</div><div class="md">变式 · 组合 · 智能组卷</div></div>
+          <div class="mod"><div class="mt">📖 AI 讲题 / 助教</div><div class="md">思维链 · 答疑 · 易错分析</div></div>
+          <div class="mod"><div class="mt">🧭 AI 教练</div><div class="md">班级 · 学生 · 培养建议</div></div>
+          <div class="mod"><div class="mt">🧠 诊断与预测模型</div><div class="md">错题归因 · 能力评估 · 潜力预测</div></div>
+        </div>
+      </div>
+      <div class="varrow">▲ 读取知识与题库　　回写训练数据 ▼</div>
+
+      <!-- L4 数据资产底座 -->
+      <div class="layer L4">
+        <div class="lhead">
+          <div class="lno">4</div>
+          <div><div class="lname">数据资产底座</div><div class="len">DATA FOUNDATION</div></div>
+          <div class="ldesc">平台真正的核心资产，越积累越厚</div>
+        </div>
+        <div class="mods" style="grid-template-columns:repeat(4,1fr)">
+          <div class="mod"><div class="mt">🕸️ 物竞知识图谱</div><div class="md">力 / 电 / 热 / 光 / 近代…</div></div>
+          <div class="mod"><div class="mt">📦 标准化题库</div><div class="md">知识点 · 难度 · 能力标签</div></div>
+          <div class="mod"><div class="mt">📈 学生成长数据</div><div class="md">作答过程 · 长周期轨迹</div></div>
+          <div class="mod"><div class="mt">🏅 教练经验库</div><div class="md">培养路径 · 解题策略</div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== 数据飞轮 ===== -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Flywheel · 数据飞轮</div>
+    <h2>八步闭环：用得越多，越懂学生</h2>
+    <p class="lead">每一次练习与测评，都在反哺题库和模型，让下一次的命题、诊断、培养更精准。</p>
+    <div class="flywheel-wrap">
+      <svg id="flywheel" width="540" height="540" viewBox="0 0 540 540"></svg>
+      <div class="fw-note">
+        <h3>飞轮如何转起来</h3>
+        <p>学生作答 → 产生过程数据 → 模型据此归因与画像 → 反过来优化题库标签和命题质量 → 又服务下一批学生。</p>
+        <div class="quote">数据越转越厚，模型越转越准 —— 这就是别人难以追赶的复利。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 护城河 ===== -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow">Moat · 核心壁垒</div>
+    <h2>真正的壁垒不是 AI，而是数据</h2>
+    <p class="lead">AI 命题人人可做，但下面这四类资产沉淀越久越难复制。</p>
+    <div class="moat">
+      <div class="mc a"><div class="ico">📦</div><h4>题库资产</h4><p>标准化题库 + 物竞知识图谱</p></div>
+      <div class="mc b"><div class="ico">📈</div><h4>人才资产</h4><p>学生长周期成长与训练数据</p></div>
+      <div class="mc c"><div class="ico">🏅</div><h4>培养资产</h4><p>优秀教练经验与培养路径模型</p></div>
+      <div class="mc d"><div class="ico">🧠</div><h4>AI 资产</h4><p>归因 / 能力评估 / 潜力预测模型</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <b>Physics Talent OS</b> · 核心产品架构 · 用数据驱动培养，用 AI 辅助成长
+</footer>
+
+<script>
+/* ---------- 数据飞轮 ---------- */
+(function(){
+  const svg=document.getElementById('flywheel');
+  const ns='http://www.w3.org/2000/svg';
+  const cx=270, cy=270, R=190, nodeR=46;
+  const nodes=[
+    {l:['知识','体系'],c:'#22d3ee'},
+    {l:['题库','建设'],c:'#6366f1'},
+    {l:['测评','体系'],c:'#8b5cf6'},
+    {l:['智能','诊断'],c:'#a855f7'},
+    {l:['个性化','训练'],c:'#ec4899'},
+    {l:['人才','画像'],c:'#f97316'},
+    {l:['人才','培养'],c:'#f59e0b'},
+    {l:['培养','成果'],c:'#34d399'},
+  ];
+  const N=nodes.length;
+  const ang=i=>(-90 + i*360/N)*Math.PI/180;
+  const pos=i=>[cx+R*Math.cos(ang(i)), cy+R*Math.sin(ang(i))];
+
+  // 中心标题
+  const c0=document.createElementNS(ns,'circle');
+  c0.setAttribute('cx',cx);c0.setAttribute('cy',cy);c0.setAttribute('r',58);
+  c0.setAttribute('fill','#0b1437');svg.appendChild(c0);
+  [['数据飞轮',-6,18,800],['DATA FLYWHEEL',12,9,600]].forEach(([t,dy,fs,w])=>{
+    const tx=document.createElementNS(ns,'text');
+    tx.setAttribute('x',cx);tx.setAttribute('y',cy+dy);tx.setAttribute('text-anchor','middle');
+    tx.setAttribute('font-size',fs);tx.setAttribute('font-weight',w);
+    tx.setAttribute('fill',dy<0?'#fff':'#67e8f9');tx.textContent=t;svg.appendChild(tx);
+  });
+
+  // 弧形箭头（顺时针）
+  const defs=document.createElementNS(ns,'defs');
+  defs.innerHTML='<marker id="ah" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#94a3b8"/></marker>';
+  svg.appendChild(defs);
+  const gap=20*Math.PI/180; // 两端留空，避免压到节点
+  for(let i=0;i<N;i++){
+    const a1=ang(i)+gap, a2=ang(i+1)-gap;
+    const x1=cx+R*Math.cos(a1), y1=cy+R*Math.sin(a1);
+    const x2=cx+R*Math.cos(a2), y2=cy+R*Math.sin(a2);
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d',`M ${x1} ${y1} A ${R} ${R} 0 0 1 ${x2} ${y2}`);
+    path.setAttribute('fill','none');path.setAttribute('stroke','#cbd5e1');
+    path.setAttribute('stroke-width','2.5');path.setAttribute('marker-end','url(#ah)');
+    svg.appendChild(path);
+  }
+  // “反哺”回流标注
+  const fb=document.createElementNS(ns,'text');
+  fb.setAttribute('x',cx);fb.setAttribute('y',cy+92);fb.setAttribute('text-anchor','middle');
+  fb.setAttribute('font-size','11');fb.setAttribute('fill','#22d3ee');
+  fb.textContent='↻ 反哺题库与模型';svg.appendChild(fb);
+
+  // 节点
+  nodes.forEach((n,i)=>{
+    const [x,y]=pos(i);
+    const c=document.createElementNS(ns,'circle');
+    c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',nodeR);
+    c.setAttribute('fill','#fff');c.setAttribute('stroke',n.c);c.setAttribute('stroke-width','3');
+    c.setAttribute('filter','drop-shadow(0 6px 12px rgba(15,23,42,.12))');svg.appendChild(c);
+    const idx=document.createElementNS(ns,'circle');
+    idx.setAttribute('cx',x);idx.setAttribute('cy',y-nodeR+2);idx.setAttribute('r',11);
+    idx.setAttribute('fill',n.c);svg.appendChild(idx);
+    const it=document.createElementNS(ns,'text');
+    it.setAttribute('x',x);it.setAttribute('y',y-nodeR+6);it.setAttribute('text-anchor','middle');
+    it.setAttribute('font-size','12');it.setAttribute('font-weight','800');it.setAttribute('fill','#fff');
+    it.textContent=i+1;svg.appendChild(it);
+    n.l.forEach((line,k)=>{
+      const t=document.createElementNS(ns,'text');
+      t.setAttribute('x',x);t.setAttribute('y',y+2+(k-0.5)*17+4);
+      t.setAttribute('text-anchor','middle');t.setAttribute('font-size','14');
+      t.setAttribute('font-weight','700');t.setAttribute('fill','#1e293b');
+      t.textContent=line;svg.appendChild(t);
+    });
+  });
+})();
+</script>
+</body>
+</html>
