@@ -15,6 +15,8 @@
 ├── physics-talent-os-demo.html   # 平台介绍页（教师 / 管理者视角）
 ├── physics-student-demo.html     # 学生端 App（答题最小闭环）
 ├── physics-architecture.html     # 核心产品架构图（分层架构 + 数据飞轮 + 护城河）
+├── physics-tagging-standard.html # 题库标准化标签体系 v0.1（资源基建规范文档）
+├── physics-annotation-workbench.html # 题目标注台（AI 初标 + 教练终审 + 入库 交互演示）
 ├── README.md
 └── .gitignore
 ```

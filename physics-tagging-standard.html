@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>题库标准化标签体系 v0.1 · Physics Talent OS</title>
+<style>
+  :root{
+    --navy:#0b1437;--indigo:#3b4cca;--accent:#6366f1;--cyan:#22d3ee;
+    --gold:#fbbf24;--green:#16a34a;--red:#dc2626;--violet:#8b5cf6;
+    --ink:#1e293b;--ink2:#64748b;--line:#e6e9f2;--bg:#f5f7fc;--card:#fff;
+    --shadow:0 8px 24px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .back{position:fixed;top:16px;left:18px;z-index:60;color:#c7d2fe;text-decoration:none;font-size:13px;background:rgba(11,20,55,.9);padding:8px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+  .back:hover{background:var(--navy)}
+
+  header{background:radial-gradient(1000px 420px at 75% -10%,#243a8a,var(--navy) 60%);color:#fff;padding:54px 0 40px}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 26px}
+  header .tag{display:inline-block;font-size:12.5px;color:var(--cyan);border:1px solid rgba(34,211,238,.4);padding:4px 13px;border-radius:30px;margin-bottom:14px;background:rgba(34,211,238,.08)}
+  header h1{font-size:30px;font-weight:800}
+  header .meta{color:#c7d2fe;font-size:13.5px;margin-top:10px;display:flex;flex-wrap:wrap;gap:18px}
+  header .meta b{color:#fff}
+
+  .layout{display:grid;grid-template-columns:212px 1fr;gap:34px;max-width:1180px;margin:0 auto;padding:34px 26px 60px}
+  /* TOC */
+  nav.toc{position:sticky;top:20px;align-self:start;font-size:13.5px}
+  nav.toc .tt{font-size:12px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+  nav.toc a{display:block;color:var(--ink2);text-decoration:none;padding:7px 12px;border-radius:8px;border-left:2px solid transparent;transition:.15s}
+  nav.toc a:hover{background:#eef2ff;color:var(--accent)}
+
+  main{min-width:0}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 28px;margin-bottom:22px;box-shadow:var(--shadow)}
+  .snum{font-size:12px;font-weight:800;color:#fff;background:var(--accent);width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;margin-right:10px}
+  h2{font-size:21px;font-weight:800;color:var(--navy);display:flex;align-items:center;margin-bottom:6px}
+  .sdesc{color:var(--ink2);font-size:14px;margin-bottom:18px}
+  h3{font-size:15.5px;color:var(--navy);margin:20px 0 10px;font-weight:700}
+
+  table{width:100%;border-collapse:collapse;font-size:13.3px;margin:8px 0 4px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#f8fafc;color:var(--ink2);font-weight:700;font-size:12.5px}
+  tr:hover td{background:#fafbff}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:#eef2ff;color:#4338ca;padding:1px 6px;border-radius:5px}
+  .req{color:var(--red);font-weight:700;font-size:11px}
+  .opt{color:var(--ink2);font-size:11px}
+
+  .chip{display:inline-block;font-size:12px;padding:3px 11px;border-radius:18px;font-weight:600;margin:3px 4px 3px 0}
+  .c-know{background:#eef2ff;color:#4338ca}.c-abil{background:#dcfce7;color:#15803d}
+  .c-method{background:#f3e8ff;color:#7e22ce}.c-diff{background:#fef3c7;color:#b45309}
+
+  .callout{border-left:4px solid var(--accent);background:#f5f6ff;border-radius:0 10px 10px 0;padding:13px 16px;font-size:13.5px;margin:16px 0}
+  .callout.warn{border-color:var(--red);background:#fff1f2}
+  .callout.warn b{color:var(--red)}
+  .callout b{color:var(--accent)}
+
+  /* knowledge tree */
+  .tree{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .tnode{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .tnode .l1{padding:11px 14px;font-weight:800;font-size:14px;color:#fff;display:flex;align-items:center;gap:8px}
+  .tnode .l2wrap{padding:12px 14px}
+  .l2{font-size:13px;margin-bottom:8px}
+  .l2 .l2n{font-weight:700;color:var(--navy)}
+  .l2 .l3{color:var(--ink2);font-size:12px}
+  .k-mech .l1{background:#6366f1}.k-em .l1{background:#0ea5e9}.k-thermo .l1{background:#f97316}
+  .k-optic .l1{background:#14b8a6}.k-modern .l1{background:#8b5cf6}.k-exp .l1{background:#ec4899}.k-math .l1{background:#64748b}
+
+  /* difficulty rubric */
+  .rubric td:first-child{font-weight:700;white-space:nowrap}
+  .dim{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:6px;color:#fff}
+  .d-know{background:#6366f1}.d-think{background:#8b5cf6}.d-calc{background:#0ea5e9}
+  .scale{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--ink2)}
+
+  /* sample card */
+  .sample{border:2px solid var(--accent);border-radius:14px;overflow:hidden}
+  .sample .shead{background:#f5f6ff;padding:14px 16px;font-size:14px;font-weight:600}
+  .sample .sbody{padding:16px}
+  .kv{display:flex;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border:none}
+  .kv b{min-width:84px;color:var(--ink2);font-weight:600}
+  .stars{color:var(--gold);letter-spacing:1px}
+
+  /* workflow */
+  .flow{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
+  .fstep{flex:1;min-width:150px;background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:14px}
+  .fstep .fn{font-size:11px;font-weight:800;color:var(--accent)}
+  .fstep .fname{font-size:14px;font-weight:700;margin:4px 0 4px}
+  .fstep .fd{font-size:12px;color:var(--ink2)}
+
+  ul.clean{list-style:none}
+  ul.clean li{font-size:13.5px;padding:6px 0 6px 24px;position:relative}
+  ul.clean li::before{content:"›";position:absolute;left:6px;color:var(--accent);font-weight:800}
+
+  footer{background:var(--navy);color:#94a3b8;text-align:center;padding:24px;font-size:13px}
+  footer b{color:#e0e7ff}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}nav.toc{display:none}.tree{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="back" href="physics-talent-os-demo.html">← 返回平台介绍</a>
+
+<header><div class="wrap">
+  <span class="tag">◆ 资源基建 · 规范文档</span>
+  <h1>物理竞赛题库 · 标准化标签体系 v0.1</h1>
+  <div class="meta">
+    <span>📅 版本 <b>v0.1（草案）</b></span>
+    <span>🎯 用途 <b>统一题库标注标准</b></span>
+    <span>👥 适用 <b>教练 · 标注员 · AI 标注引擎</b></span>
+    <span>⚠️ 状态 <b>待与教练逐条对齐</b></span>
+  </div>
+</div></header>
+
+<div class="layout">
+  <nav class="toc">
+    <div class="tt">目录</div>
+    <a href="#s0">0 · 文档定位</a>
+    <a href="#s1">1 · 标注总览</a>
+    <a href="#s2">2 · 基础属性</a>
+    <a href="#s3">3 · 教学属性</a>
+    <a href="#s4">4 · 知识图谱</a>
+    <a href="#s5">5 · 难度分级规则</a>
+    <a href="#s6">6 · 思想方法字典</a>
+    <a href="#s7">7 · 能力维度字典</a>
+    <a href="#s8">8 · 完整标注样例</a>
+    <a href="#s9">9 · 工作流与质检</a>
+  </nav>
+
+  <main>
+
+  <!-- 0 -->
+  <section id="s0">
+    <h2><span class="snum">0</span>文档定位</h2>
+    <p class="sdesc">本文件定义"一道题入库前要标哪些信息、每个字段怎么取值"，是整个题库的地基。</p>
+    <div class="callout"><b>核心原则：</b>录题是体力活，定标准是脑力活。标准先冻结，再规模化录入——否则录得越多，返工越多。本文件的产出不是"一堆题"，而是"一套标准 + 按标准沉淀的题"。</div>
+    <ul class="clean">
+      <li>每道题的标注分为 <b>基础属性 / 教学属性 / AI 属性</b> 三类。</li>
+      <li>标注采用 <b>「AI 初标 + 教练终审」</b> 人机协作模式，最终判断权在教练。</li>
+      <li>标 <span class="req">必填</span> 的字段入库前必须确认；标 <span class="opt">选填</span> 的可随飞轮补全。</li>
+    </ul>
+  </section>
+
+  <!-- 1 -->
+  <section id="s1">
+    <h2><span class="snum">1</span>标注总览</h2>
+    <p class="sdesc">三类属性，各自的职责与负责方不同。</p>
+    <table>
+      <tr><th>类别</th><th>包含字段</th><th>负责方</th><th>产出时机</th></tr>
+      <tr><td><b>基础属性</b></td><td>来源 · 年份 · 赛事层级 · 学段 · 题型</td><td>AI 自动提取</td><td>录入即完成</td></tr>
+      <tr><td><b>教学属性</b><br><span class="opt">（分级分类核心）</span></td><td>知识点 · 难度 · 考察能力 · 思想方法 · 预估用时</td><td>AI 初标 + 教练终审</td><td>录入即完成</td></tr>
+      <tr><td><b>AI 属性</b></td><td>解题思维链 · 易错点 · 关联题 · <b>真实难度</b></td><td>模型生成 + 数据校准</td><td>真实难度随作答数据回填</td></tr>
+    </table>
+  </section>
+
+  <!-- 2 -->
+  <section id="s2">
+    <h2><span class="snum">2</span>基础属性字段</h2>
+    <p class="sdesc">题目的"身份证"，多数可由 AI 从原始文件自动识别。</p>
+    <table>
+      <tr><th>字段</th><th>必/选</th><th>取值 / 枚举</th><th>示例</th></tr>
+      <tr><td><code>question_id</code></td><td><span class="req">必填</span></td><td>系统自动生成唯一编号</td><td>PHY-MECH-000128</td></tr>
+      <tr><td><code>source</code> 来源</td><td><span class="req">必填</span></td><td>真题 / 改编 / 原创；注明出处</td><td>2023 全国中学生物理竞赛预赛</td></tr>
+      <tr><td><code>contest_level</code> 赛事层级</td><td><span class="req">必填</span></td><td>校 / 市 / 省 / 国 / 国际 × 预赛 / 复赛 / 决赛</td><td>省级·预赛</td></tr>
+      <tr><td><code>stage</code> 学段</td><td><span class="req">必填</span></td><td>小学 / 初中 / 高中</td><td>高中</td></tr>
+      <tr><td><code>q_type</code> 题型</td><td><span class="req">必填</span></td><td>选择 / 填空 / 计算 / 实验 / 证明</td><td>计算题</td></tr>
+      <tr><td><code>created_by / at</code></td><td><span class="opt">选填</span></td><td>录入人 · 录入时间</td><td>张教练 · 2026-06</td></tr>
+    </table>
+  </section>
+
+  <!-- 3 -->
+  <section id="s3">
+    <h2><span class="snum">3</span>教学属性字段 <span style="font-size:13px;color:var(--ink2);font-weight:600">（精细化分级分类的核心）</span></h2>
+    <p class="sdesc">这是整套标准最有价值的部分——把"教练对一道题的判断"结构化。</p>
+    <table>
+      <tr><th>字段</th><th>必/选</th><th>取值规则</th><th>示例</th></tr>
+      <tr><td><code>knowledge</code> 知识点</td><td><span class="req">必填</span></td><td>挂到知识图谱；分 <b>主知识点(1个)</b> + <b>辅知识点(可多个)</b></td><td>主：动量守恒；辅：能量损失</td></tr>
+      <tr><td><code>difficulty</code> 难度</td><td><span class="req">必填</span></td><td>三维各 1–5 星：知识 / 思维 / 计算（详见 §5）</td><td>知识★★ 思维★★ 计算★☆</td></tr>
+      <tr><td><code>ability</code> 考察能力</td><td><span class="req">必填</span></td><td>多选，取自能力字典（§7）</td><td>建模能力 · 推导能力</td></tr>
+      <tr><td><code>method</code> 思想方法</td><td><span class="req">必填</span></td><td>多选，取自方法字典（§6）<b>竞赛重点维度</b></td><td>守恒思想 · 系统观点</td></tr>
+      <tr><td><code>est_time</code> 预估用时</td><td><span class="opt">选填</span></td><td>分钟，教练经验值，后期由数据校准</td><td>5 min</td></tr>
+    </table>
+    <div class="callout"><b>为什么单列「思想方法」？</b> 普通教学题库只标知识点，但竞赛的内核是方法（守恒、对称、极限、微元……）。能按"方法"检索与组卷，是竞赛题库区别于普通题库的关键。</div>
+  </section>
+
+  <!-- 4 -->
+  <section id="s4">
+    <h2><span class="snum">4</span>物竞知识图谱（草稿）</h2>
+    <p class="sdesc">一级 → 二级 → 三级，三层够用。知识点统一挂到这棵树上。</p>
+    <div class="tree" id="tree"></div>
+    <div class="callout"><b>维护建议：</b>分到三级即可，不要追求五级——层级越深越没人维护得动。新知识点先归入最近的三级节点，季度统一评审是否新增。</div>
+  </section>
+
+  <!-- 5 -->
+  <section id="s5">
+    <h2><span class="snum">5</span>难度分级规则</h2>
+    <p class="sdesc">难度是这套标准里最难标准化的，三条规则解决主观性问题。</p>
+
+    <h3>规则一：难度拆成三维，不用单一值</h3>
+    <table class="rubric">
+      <tr><th>维度</th><th>★</th><th>★★★</th><th>★★★★★</th></tr>
+      <tr><td><span class="dim d-know">知识难度</span></td><td>单一基础知识点</td><td>2–3 个知识点综合</td><td>跨章节 / 竞赛拓展知识</td></tr>
+      <tr><td><span class="dim d-think">思维难度</span></td><td>直接套用公式</td><td>需建模 + 2–3 步推导</td><td>多级建模 / 巧妙构造 / 临界分析</td></tr>
+      <tr><td><span class="dim d-calc">计算难度</span></td><td>简单代数</td><td>多步代数 / 联立</td><td>微积分 / 繁复运算</td></tr>
+    </table>
+    <div class="callout">一道题可能"知识不难但思维极难"。拆成三维，才能精准定位——这对挑选种子选手尤其有用。</div>
+
+    <h3>规则二：双轨定难度（先验 + 后验）</h3>
+    <table>
+      <tr><th>轨道</th><th>来源</th><th>可用时机</th><th>特点</th></tr>
+      <tr><td><b>专家先验难度</b></td><td>教练凭经验标注</td><td>上线即用</td><td>主观，可能有偏差</td></tr>
+      <tr><td><b>数据后验难度</b></td><td>学生真实正确率 / 用时校准</td><td>攒够作答量后</td><td>客观，越用越准</td></tr>
+    </table>
+
+    <h3>规则三：引入「区分度」——竞赛专属指标</h3>
+    <div class="callout warn"><b>关键：</b>选拔题不只是"难"，更要能<b>区分</b>种子选手和普通学生。一道所有人都不会的题，区分度为零，对选才毫无价值。区分度由作答数据算出（高分组与低分组正确率之差），是数据飞轮回填的核心指标。</div>
+  </section>
+
+  <!-- 6 -->
+  <section id="s6">
+    <h2><span class="snum">6</span>思想方法字典</h2>
+    <p class="sdesc">竞赛题按方法归类，便于做"专项方法训练"。初版收录如下，可扩充。</p>
+    <div id="methods"></div>
+  </section>
+
+  <!-- 7 -->
+  <section id="s7">
+    <h2><span class="snum">7</span>能力维度字典</h2>
+    <p class="sdesc">一道题考察的认知能力，对应学生端的「能力雷达图」。</p>
+    <table>
+      <tr><th>能力</th><th>含义</th></tr>
+      <tr><td><span class="chip c-abil">理解能力</span></td><td>读懂题意、识别物理情境</td></tr>
+      <tr><td><span class="chip c-abil">建模能力</span></td><td>把实际问题抽象成物理模型</td></tr>
+      <tr><td><span class="chip c-abil">推导能力</span></td><td>综合运用知识进行逻辑推演</td></tr>
+      <tr><td><span class="chip c-abil">实验能力</span></td><td>设计实验、处理数据、分析误差</td></tr>
+      <tr><td><span class="chip c-abil">计算能力</span></td><td>准确高效完成数学运算</td></tr>
+      <tr><td><span class="chip c-abil">创新能力</span></td><td>非常规方法、巧妙构造</td></tr>
+    </table>
+  </section>
+
+  <!-- 8 -->
+  <section id="s8">
+    <h2><span class="snum">8</span>完整标注样例</h2>
+    <p class="sdesc">以一道经典题为例，演示一条完整入库记录长什么样。</p>
+    <div class="sample">
+      <div class="shead">📄 题干：一颗质量为 <i>m</i> 的子弹以水平速度 <i>v₀</i> 射入静止在<b>光滑</b>水平面上、质量为 <i>M</i> 的木块并嵌入其中。求共同速度与系统损失的机械能。</div>
+      <div class="sbody">
+        <div class="kv"><b>来源</b><span>2023 省级·预赛改编　|　学段：高中　|　题型：计算题</span></div>
+        <div class="kv"><b>知识点</b><span><span class="chip c-know">动量守恒（主）</span><span class="chip c-know">能量损失（辅）</span></span></div>
+        <div class="kv"><b>思想方法</b><span><span class="chip c-method">守恒思想</span><span class="chip c-method">系统观点</span></span></div>
+        <div class="kv"><b>考察能力</b><span><span class="chip c-abil">建模能力</span></span></div>
+        <div class="kv"><b>难度</b><span>知识 <span class="stars">★★☆☆☆</span>　思维 <span class="stars">★★☆☆☆</span>　计算 <span class="stars">★☆☆☆☆</span></span></div>
+        <div class="kv"><b>预估用时</b><span>4 min（教练先验）</span></div>
+        <div class="kv"><b>真实难度</b><span style="color:var(--ink2)">正确率 71% · 平均用时 4.2 min · 区分度 0.48　<span class="opt">（作答数据回填）</span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section id="s9">
+    <h2><span class="snum">9</span>标注工作流与质检</h2>
+    <p class="sdesc">人机协作四步走，AI 出初稿、教练终审。</p>
+    <div class="flow">
+      <div class="fstep"><div class="fn">STEP 1</div><div class="fname">定标准</div><div class="fd">冻结本文档的标签字典与知识图谱</div></div>
+      <div class="fstep"><div class="fn">STEP 2</div><div class="fname">AI 批量结构化</div><div class="fd">OCR 识别 + 自动初标，教练终审修正</div></div>
+      <div class="fstep"><div class="fn">STEP 3</div><div class="fname">质检</div><div class="fd">查重 · 标签一致性 · 难度校准</div></div>
+      <div class="fstep"><div class="fn">STEP 4</div><div class="fname">入库检索</div><div class="fd">多维筛选 · 可被组卷/命题调用</div></div>
+    </div>
+
+    <h3>AI 终审重点（这两类必须教练把关）</h3>
+    <ul class="clean">
+      <li><b>物理图 / 电路图 / 实验装置图</b>的数字化——OCR 对图最吃力。</li>
+      <li><b>综合题的多知识点拆分</b>——主辅权重怎么分，由教练定。</li>
+    </ul>
+
+    <h3>入库质检规则</h3>
+    <ul class="clean">
+      <li><b>查重：</b>历年真题、各地模拟卷大量重复/微改，入库前去重，避免题库虚胖。</li>
+      <li><b>必填校验：</b>所有 <span class="req">必填</span> 字段不得为空。</li>
+      <li><b>一致性：</b>同知识点题目的难度标注需横向比对，避免标准漂移。</li>
+    </ul>
+
+    <div class="callout warn"><b>落地建议：</b>不要一上来啃全量题库。先选一个章节（如"力学"），用 <b>50–100 道题</b>把"标准 + 工作流"完整跑通，验证标签体系扛得住，再横向铺开规模化。</div>
+
+    <div style="text-align:center;margin-top:20px">
+      <a href="physics-annotation-workbench.html" style="display:inline-flex;align-items:center;gap:9px;background:linear-gradient(135deg,var(--accent),var(--indigo));color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:13px 26px;border-radius:12px;box-shadow:0 8px 20px rgba(99,102,241,.4)">🏷️ 打开「题目标注台」体验 STEP 2 →</a>
+    </div>
+  </section>
+
+  </main>
+</div>
+
+<footer><b>Physics Talent OS</b> · 题库标准化标签体系 v0.1（草案）· 待与教练逐条对齐后定稿</footer>
+
+<script>
+/* 知识图谱 */
+const TREE=[
+  {k:'k-mech',ic:'⚙️',name:'力学',l2:[['运动学',''],['牛顿运动定律',''],['动量','动量定理·守恒·碰撞·反冲'],['功和能',''],['圆周运动与万有引力',''],['振动与波',''],['刚体力学','竞赛拓展'],['流体力学','竞赛拓展']]},
+  {k:'k-em',ic:'⚡',name:'电磁学',l2:[['静电场',''],['恒定电流',''],['磁场',''],['电磁感应',''],['交流电',''],['电磁波','']]},
+  {k:'k-thermo',ic:'🔥',name:'热学',l2:[['分子动理论',''],['理想气体',''],['热力学定律',''],['物态变化','']]},
+  {k:'k-optic',ic:'🔬',name:'光学',l2:[['几何光学','反射·折射·成像'],['物理光学','干涉·衍射·偏振']]},
+  {k:'k-modern',ic:'⚛️',name:'近代物理',l2:[['光电效应',''],['原子结构',''],['原子核',''],['相对论','竞赛拓展']]},
+  {k:'k-exp',ic:'🧪',name:'实验',l2:[['力学实验',''],['电学实验',''],['光学实验',''],['设计性实验',''],['误差分析','']]},
+  {k:'k-math',ic:'📐',name:'数学工具',l2:[['矢量运算',''],['函数与图像',''],['微积分','竞赛'],['几何方法',''],['近似与估算','']]},
+];
+document.getElementById('tree').innerHTML=TREE.map(t=>`
+  <div class="tnode ${t.k}">
+    <div class="l1">${t.ic} ${t.name}</div>
+    <div class="l2wrap">
+      ${t.l2.map(([n,d])=>`<div class="l2"><span class="l2n">${n}</span>${d?`<span class="l3"> · ${d}</span>`:''}</div>`).join('')}
+    </div>
+  </div>`).join('');
+
+/* 思想方法字典 */
+const METHODS=['守恒思想','对称性','极限法','微元法','类比法','等效替代','整体与隔离','临界与极值','图像法','量纲分析','估算法','系统观点'];
+document.getElementById('methods').innerHTML=METHODS.map(m=>`<span class="chip c-method">${m}</span>`).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>题目标注台 · Physics Talent OS</title>
+<style>
+  :root{
+    --navy:#0b1437;--indigo:#3b4cca;--accent:#6366f1;--cyan:#22d3ee;
+    --gold:#fbbf24;--green:#16a34a;--red:#dc2626;--violet:#8b5cf6;
+    --ink:#1e293b;--ink2:#64748b;--line:#e6e9f2;--bg:#f4f6fc;--card:#fff;
+    --shadow:0 8px 24px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65;-webkit-font-smoothing:antialiased}
+  .back{position:fixed;top:16px;left:18px;z-index:60;color:#c7d2fe;text-decoration:none;font-size:13px;background:rgba(11,20,55,.9);padding:8px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.15)}
+  .back:hover{background:var(--navy)}
+
+  header{background:radial-gradient(900px 360px at 75% -10%,#243a8a,var(--navy) 60%);color:#fff;padding:48px 0 34px}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 26px}
+  header .tag{display:inline-block;font-size:12.5px;color:var(--cyan);border:1px solid rgba(34,211,238,.4);padding:4px 13px;border-radius:30px;margin-bottom:12px;background:rgba(34,211,238,.08)}
+  header h1{font-size:27px;font-weight:800}
+  header p{color:#c7d2fe;font-size:14.5px;margin-top:8px}
+
+  .qtabs{display:flex;gap:10px;max-width:1120px;margin:22px auto 0;padding:0 26px}
+  .qtabs button{background:#fff;border:1px solid var(--line);border-radius:10px 10px 0 0;padding:11px 18px;font-size:13.5px;font-weight:600;color:var(--ink2);cursor:pointer;border-bottom:none}
+  .qtabs button.active{color:var(--accent);box-shadow:0 -3px 0 var(--accent) inset;font-weight:800}
+
+  .grid{display:grid;grid-template-columns:1fr 1.15fr;gap:22px;max-width:1120px;margin:0 auto;padding:18px 26px 50px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .phead{padding:14px 18px;border-bottom:1px solid var(--line);font-size:14px;font-weight:800;color:var(--navy);display:flex;align-items:center;gap:8px}
+
+  /* left: 题目原文 */
+  .pbody{padding:18px}
+  .rawmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .rawmeta .m{font-size:11.5px;background:#f1f5f9;color:var(--ink2);padding:3px 10px;border-radius:14px}
+  .rawmeta .m b{color:var(--ink)}
+  .stem{font-size:15px;line-height:1.85;color:var(--ink)}
+  .stem i{font-family:"Times New Roman",serif}
+  .figure{margin-top:16px;border:1.5px dashed #cbd5e1;border-radius:12px;height:140px;display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:13px;background:#fafbff;flex-direction:column;gap:6px}
+
+  /* right: 标注面板 */
+  . aibar{}
+  .aibar{margin:14px 18px 0;background:linear-gradient(135deg,#eef2ff,#f5f3ff);border:1px solid #ddd6fe;border-radius:11px;padding:11px 14px;font-size:12.5px;color:#5b21b6;display:flex;align-items:center;gap:9px}
+  .aibar .dot{width:8px;height:8px;border-radius:50%;background:var(--violet);box-shadow:0 0 8px var(--violet)}
+  .field{padding:16px 18px;border-bottom:1px solid var(--line)}
+  .field:last-child{border:none}
+  .flabel{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+  .aitag{font-size:10.5px;font-weight:700;color:var(--violet);background:#f3e8ff;padding:2px 8px;border-radius:12px}
+  .conf{font-size:10.5px;margin-left:auto;font-weight:600;padding:2px 8px;border-radius:10px}
+  .conf.hi{background:#dcfce7;color:#15803d}.conf.lo{background:#fef3c7;color:#b45309}
+
+  select{font-size:13.5px;padding:9px 12px;border:1.5px solid var(--line);border-radius:9px;width:100%;background:#fff;color:var(--ink);font-family:inherit}
+  select:focus{outline:none;border-color:var(--accent)}
+  .sublabel{font-size:11.5px;color:var(--ink2);margin:10px 0 6px}
+
+  .chip{display:inline-block;font-size:12.5px;padding:6px 13px;border-radius:20px;font-weight:600;margin:3px 4px 3px 0;cursor:pointer;border:1.5px solid var(--line);background:#fff;color:var(--ink2);transition:.15s;user-select:none}
+  .chip:hover{border-color:#c7d2fe}
+  .chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .chip.know.on{background:#4f46e5;border-color:#4f46e5}
+  .chip.method.on{background:var(--violet);border-color:var(--violet)}
+  .chip.abil.on{background:var(--green);border-color:var(--green)}
+
+  /* difficulty stars */
+  .drow{display:flex;align-items:center;gap:12px;margin:9px 0}
+  .drow .dn{width:74px;font-size:12.5px;font-weight:600;color:var(--ink2)}
+  .stars{display:flex;gap:4px}
+  .stars .st{font-size:22px;cursor:pointer;color:#dbe1ec;transition:.1s;line-height:1}
+  .stars .st.on{color:var(--gold)}
+  .stars .st:hover{transform:scale(1.15)}
+
+  /* footer action */
+  .actionbar{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;box-shadow:var(--shadow)}
+  .actionbar .hint{font-size:13px;color:var(--ink2)}
+  .actionbar .hint b{color:var(--accent)}
+  .btn{margin-left:auto;background:linear-gradient(135deg,var(--accent),var(--indigo));color:#fff;border:none;font-size:15px;font-weight:700;padding:13px 28px;border-radius:12px;cursor:pointer;box-shadow:0 8px 20px rgba(99,102,241,.4);transition:.2s}
+  .btn:hover{transform:translateY(-2px)}
+
+  /* result overlay */
+  .overlay{position:fixed;inset:0;background:rgba(11,20,55,.55);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:80;padding:20px}
+  .overlay.show{display:flex}
+  .resultcard{background:#fff;border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:0 30px 70px rgba(0,0,0,.4)}
+  .rc-head{background:linear-gradient(135deg,var(--green),#22c55e);color:#fff;padding:22px 24px;border-radius:18px 18px 0 0;text-align:center}
+  .rc-head .em{font-size:34px}
+  .rc-head h3{font-size:18px;margin-top:4px}
+  .rc-head p{font-size:13px;opacity:.92;margin-top:3px}
+  .rc-body{padding:20px 24px}
+  .kv{display:flex;gap:10px;font-size:13.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-of-type{border:none}
+  .kv b{min-width:78px;color:var(--ink2);font-weight:600}
+  .kv .stars-d{color:var(--gold);letter-spacing:1px}
+  .rc-body .pill{display:inline-block;font-size:11.5px;background:#eef2ff;color:#4338ca;padding:2px 9px;border-radius:12px;margin:2px 3px 2px 0;font-weight:600}
+  .rc-foot{padding:0 24px 22px;display:flex;gap:10px}
+  .rc-foot button{flex:1;border:none;border-radius:11px;font-size:14px;font-weight:700;padding:12px;cursor:pointer}
+  .rc-foot .primary{background:var(--accent);color:#fff}
+  .rc-foot .ghost{background:#f1f5f9;color:var(--ink2)}
+  .jsonbox{background:#0b1437;color:#a5b4fc;font-family:ui-monospace,Menlo,monospace;font-size:11.5px;border-radius:10px;padding:14px;margin-top:14px;line-height:1.7;overflow-x:auto;white-space:pre}
+  .jsonbox .k{color:#67e8f9}.jsonbox .s{color:#fcd34d}
+
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<a class="back" href="physics-tagging-standard.html">← 返回标签体系</a>
+
+<header><div class="wrap">
+  <span class="tag">◆ 资源基建 · 人机协作演示</span>
+  <h1>🏷️ 题目标注台</h1>
+  <p>AI 先初标，教练再终审 —— 一道题如何被打上多维标签、最终入库</p>
+</div></header>
+
+<div class="qtabs" id="qtabs"></div>
+
+<div class="grid">
+  <!-- 左：题目原文 -->
+  <div class="panel">
+    <div class="phead">📄 题目原文（待标注）</div>
+    <div class="pbody">
+      <div class="rawmeta" id="rawmeta"></div>
+      <div class="stem" id="stem"></div>
+      <div class="figure" id="figure"></div>
+    </div>
+  </div>
+
+  <!-- 右：标注面板 -->
+  <div class="panel">
+    <div class="phead">🏷️ 标注面板 <span style="margin-left:auto;font-size:12px;font-weight:600;color:var(--ink2)">教练终审</span></div>
+    <div class="aibar"><span class="dot"></span> 🤖 AI 已自动初标 <b id="ai-count" style="margin:0 3px">5</b> 个维度，请教练确认或修改 —— 黄色「待核」处建议重点检查</div>
+
+    <div class="field">
+      <div class="flabel">📚 主知识点 <span class="aitag">AI 初标</span><span class="conf hi">置信 高</span></div>
+      <select id="sel-primary"></select>
+      <div class="sublabel">辅知识点（可多选）</div>
+      <div id="aux-pool"></div>
+    </div>
+
+    <div class="field">
+      <div class="flabel">🎚️ 难度（三维）<span class="aitag">AI 初标</span><span class="conf lo">待核</span></div>
+      <div class="drow"><div class="dn">知识难度</div><div class="stars" data-dim="know"></div></div>
+      <div class="drow"><div class="dn">思维难度</div><div class="stars" data-dim="think"></div></div>
+      <div class="drow"><div class="dn">计算难度</div><div class="stars" data-dim="calc"></div></div>
+    </div>
+
+    <div class="field">
+      <div class="flabel">🧠 思想方法 <span class="aitag">AI 初标</span><span class="conf hi">置信 高</span></div>
+      <div id="method-pool"></div>
+    </div>
+
+    <div class="field">
+      <div class="flabel">💪 考察能力 <span class="aitag">AI 初标</span><span class="conf lo">待核</span></div>
+      <div id="abil-pool"></div>
+    </div>
+  </div>
+
+  <!-- 底：入库 -->
+  <div class="actionbar">
+    <div class="hint">确认无误后入库 —— 该题将携带全部标签，<b>可被智能组卷 / AI 命题调用</b></div>
+    <button class="btn" onclick="submitTag()">✓ 确认入库</button>
+  </div>
+</div>
+
+<!-- 结果弹窗 -->
+<div class="overlay" id="overlay">
+  <div class="resultcard">
+    <div class="rc-head">
+      <div class="em">✅</div>
+      <h3>已入库</h3>
+      <p>标准化记录已生成，进入题库中心</p>
+    </div>
+    <div class="rc-body" id="record"></div>
+    <div class="rc-foot">
+      <button class="ghost" onclick="closeOverlay()">继续标注</button>
+      <button class="primary" onclick="closeOverlay()">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- 数据池 ---------- */
+const KNOW_POOL=['动量守恒','能量损失','机械能守恒','圆周运动','牛顿运动定律','万有引力','功和能','向心力','完全非弹性碰撞','临界条件'];
+const METHODS=['守恒思想','系统观点','临界与极值','整体与隔离','微元法','对称性','等效替代','极限法','图像法','估算法'];
+const ABILITIES=['理解能力','建模能力','推导能力','计算能力','实验能力','创新能力'];
+const DIMS=['know','think','calc'];
+
+/* ---------- 题目 + AI 初标 ---------- */
+const QUESTIONS=[
+  {
+    name:'子弹打木块',
+    meta:[['来源','2023 省级·预赛改编'],['学段','高中'],['题型','计算题']],
+    stem:'一颗质量为 <i>m</i> 的子弹以水平速度 <i>v₀</i> 射入静止在<b>光滑</b>水平面上、质量为 <i>M</i> 的木块并嵌入其中。求子弹与木块的共同速度，以及系统损失的机械能。',
+    figure:'🚀 ⟶ 　▢　（子弹射入木块示意图）',
+    ai:{ primary:'动量守恒', aux:['能量损失','完全非弹性碰撞'],
+         diff:{know:2,think:2,calc:1}, methods:['守恒思想','系统观点'], abilities:['建模能力'] }
+  },
+  {
+    name:'半球滑块脱离',
+    meta:[['来源','自主招生经典题'],['学段','高中'],['题型','计算题']],
+    stem:'质量为 <i>m</i> 的滑块从半径为 <i>R</i> 的<b>光滑</b>半球顶端由静止滑下。求滑块离开球面时，半径与竖直方向的夹角 <i>θ</i>，以及此时的速率。',
+    figure:'◗ 滑块沿半球下滑（圆周运动示意图）',
+    ai:{ primary:'圆周运动', aux:['机械能守恒','临界条件','向心力'],
+         diff:{know:3,think:4,calc:2}, methods:['临界与极值','守恒思想'], abilities:['建模能力','推导能力'] }
+  }
+];
+
+/* ---------- 状态 ---------- */
+let qi=0, state=null;
+function loadQ(i){
+  qi=i;
+  const ai=QUESTIONS[i].ai;
+  state={ primary:ai.primary, aux:[...ai.aux], diff:{...ai.diff}, methods:[...ai.methods], abilities:[...ai.abilities] };
+  render();
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  const Q=QUESTIONS[qi];
+  // tabs
+  document.getElementById('qtabs').innerHTML=QUESTIONS.map((q,i)=>
+    `<button class="${i===qi?'active':''}" onclick="loadQ(${i})">题${i+1} · ${q.name}</button>`).join('');
+  // 左
+  document.getElementById('rawmeta').innerHTML=Q.meta.map(([k,v])=>`<span class="m">${k} <b>${v}</b></span>`).join('');
+  document.getElementById('stem').innerHTML=Q.stem;
+  document.getElementById('figure').innerHTML=`<div style="font-size:26px">🖼️</div><div>${Q.figure}</div>`;
+  // 主知识点
+  document.getElementById('sel-primary').innerHTML=KNOW_POOL.map(k=>
+    `<option ${k===state.primary?'selected':''}>${k}</option>`).join('');
+  // 辅知识点
+  document.getElementById('aux-pool').innerHTML=KNOW_POOL.filter(k=>k!==state.primary).map(k=>
+    `<span class="chip know ${state.aux.includes(k)?'on':''}" onclick="toggle('aux','${k}')">${k}</span>`).join('');
+  // 难度
+  document.querySelectorAll('.stars').forEach(box=>{
+    const dim=box.dataset.dim;
+    box.innerHTML=[1,2,3,4,5].map(n=>`<span class="st ${n<=state.diff[dim]?'on':''}" onclick="setStar('${dim}',${n})">★</span>`).join('');
+  });
+  // 方法
+  document.getElementById('method-pool').innerHTML=METHODS.map(m=>
+    `<span class="chip method ${state.methods.includes(m)?'on':''}" onclick="toggle('methods','${m}')">${m}</span>`).join('');
+  // 能力
+  document.getElementById('abil-pool').innerHTML=ABILITIES.map(a=>
+    `<span class="chip abil ${state.abilities.includes(a)?'on':''}" onclick="toggle('abilities','${a}')">${a}</span>`).join('');
+}
+
+/* ---------- 交互 ---------- */
+function toggle(field,val){
+  const arr=state[field];const idx=arr.indexOf(val);
+  if(idx>=0)arr.splice(idx,1);else arr.push(val);
+  render();
+}
+function setStar(dim,n){ state.diff[dim]=n; render(); }
+document.addEventListener('change',e=>{ if(e.target.id==='sel-primary'){ state.primary=e.target.value; render(); }});
+
+const starsStr=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
+
+/* ---------- 入库 ---------- */
+function submitTag(){
+  const Q=QUESTIONS[qi];
+  document.getElementById('record').innerHTML=`
+    <div class="kv"><b>题目</b><span>${Q.name}　|　${Q.meta.map(m=>m[1]).join(' · ')}</span></div>
+    <div class="kv"><b>主知识点</b><span><span class="pill">${state.primary}</span></span></div>
+    <div class="kv"><b>辅知识点</b><span>${state.aux.map(k=>`<span class="pill">${k}</span>`).join('')||'—'}</span></div>
+    <div class="kv"><b>思想方法</b><span>${state.methods.map(m=>`<span class="pill">${m}</span>`).join('')||'—'}</span></div>
+    <div class="kv"><b>考察能力</b><span>${state.abilities.map(a=>`<span class="pill">${a}</span>`).join('')||'—'}</span></div>
+    <div class="kv"><b>难度</b><span>知识 <span class="stars-d">${starsStr(state.diff.know)}</span>　思维 <span class="stars-d">${starsStr(state.diff.think)}</span>　计算 <span class="stars-d">${starsStr(state.diff.calc)}</span></span></div>
+    <div class="kv"><b>真实难度</b><span style="color:var(--ink2)">待作答数据回填（正确率 · 用时 · 区分度）</span></div>
+    <div class="jsonbox"><span class="k">"knowledge"</span>: { <span class="k">"primary"</span>: <span class="s">"${state.primary}"</span>, <span class="k">"aux"</span>: [${state.aux.map(k=>`<span class="s">"${k}"</span>`).join(', ')}] },
+<span class="k">"difficulty"</span>: { <span class="k">"know"</span>: ${state.diff.know}, <span class="k">"think"</span>: ${state.diff.think}, <span class="k">"calc"</span>: ${state.diff.calc} },
+<span class="k">"method"</span>: [${state.methods.map(m=>`<span class="s">"${m}"</span>`).join(', ')}],
+<span class="k">"ability"</span>: [${state.abilities.map(a=>`<span class="s">"${a}"</span>`).join(', ')}],
+<span class="k">"status"</span>: <span class="s">"已入库 · 教练终审"</span></div>`;
+  document.getElementById('overlay').classList.add('show');
+}
+function closeOverlay(){ document.getElementById('overlay').classList.remove('show'); }
+
+loadQ(0);
+</script>
+</body>
+</html>
